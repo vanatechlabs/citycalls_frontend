@@ -13,7 +13,7 @@ const DEFAULT_FEATURES = [
   { title: "Expert", subtitle: "Technicians" },
   { title: "Same Day", subtitle: "Service" },
   { title: "Transparent", subtitle: "Pricing" },
-  { title: "30-Day", subtitle: "Warranty" },
+  { title: "90-Day", subtitle: "Warranty" },
 ];
 const FEATURE_ICONS = [ShieldCheck, Clock, IndianRupee, ShieldCheck];
 
@@ -221,7 +221,7 @@ export function ServiceDetail({ slug, background }: { slug: string; background?:
                     <CheckCircle2 className="w-4 h-4 text-[#3e8914] shrink-0" /> No hidden charges
                   </li>
                   <li className="flex items-start gap-2 text-[12px] font-medium text-ink/80">
-                    <CheckCircle2 className="w-4 h-4 text-[#3e8914] shrink-0" /> Service warranty up to 30 days
+                    <CheckCircle2 className="w-4 h-4 text-[#3e8914] shrink-0" /> Service warranty up to 90 days
                   </li>
                 </ul>
                 <div className="w-20 flex items-center justify-center">

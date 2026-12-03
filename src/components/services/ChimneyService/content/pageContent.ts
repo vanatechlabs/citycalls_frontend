@@ -15,7 +15,7 @@ export const chimneyPageContent: PublicServicePage = {
     { title: "Certified", subtitle: "Technicians" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Deep", subtitle: "Cleaning" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ],
   walkthroughEyebrow: "Simple Chimney Care",
   walkthroughTitle: "How Chimney Service Works",

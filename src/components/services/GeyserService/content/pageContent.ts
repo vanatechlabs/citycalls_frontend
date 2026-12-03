@@ -15,7 +15,7 @@ export const geyserPageContent: PublicServicePage = {
     { title: "Certified", subtitle: "Technicians" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Safety", subtitle: "Tested" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ],
   walkthroughEyebrow: "Simple Hot Water Fix",
   walkthroughTitle: "How Geyser Repair Works",

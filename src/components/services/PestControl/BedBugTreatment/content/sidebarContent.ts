@@ -14,7 +14,7 @@ export const bedBugTreatmentSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "Bed Bug Treatment Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     { q: "Why are two rounds needed?", a: "Bed bug eggs survive most sprays. The second round, about 15 days later, kills the bugs that hatch in between." },
     { q: "Do I need to throw away my mattress?", a: "No. Mattresses and sofas are treated in place; the chemical is safe on fabric once dry." },

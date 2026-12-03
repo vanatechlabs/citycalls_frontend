@@ -70,7 +70,7 @@ export function HeroSection({ service, content, background }: HeroProps) {
     { title: "Expert", subtitle: "Technicians" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Transparent", subtitle: "Pricing" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ];
   const featureIcons = [ShieldCheck, Clock, IndianRupee, ShieldCheck];
 

@@ -15,7 +15,7 @@ export const washingMachinePageContent: PublicServicePage = {
     { title: "Certified", subtitle: "Technicians" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Genuine", subtitle: "Spare Parts" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ],
   walkthroughEyebrow: "Simple Laundry Fix",
   walkthroughTitle: "How Washing Machine Repair Works",

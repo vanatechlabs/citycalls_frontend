@@ -7,7 +7,8 @@ import { BookingForm } from "@/components/booking/BookingForm/BookingForm";
 import { HeroSection } from "@/components/services/RefrigeratorService/HeroSection/HeroSection";
 import { ServiceSidebar } from "@/components/services/RefrigeratorService/ServiceSidebar/ServiceSidebar";
 import { BrandsWeService } from "@/components/services/RefrigeratorService/BrandsWeService/BrandsWeService";
-import { HowItWorks } from "@/components/shared/HowItWorks/HowItWorks";
+// Same "How it works" as the home page (Admin → Website Section → How It Works).
+import { HowItWorks } from "@/components/home/HowItWorks/HowItWorks";
 import { ParallaxBanner } from "@/components/services/RefrigeratorService/ParallaxBanner/ParallaxBanner";
 import { ServiceAreas } from "@/components/services/RefrigeratorService/ServiceAreas/ServiceAreas";
 import { OtherServices } from "@/components/services/RefrigeratorService/OtherServices/OtherServices";
@@ -53,13 +54,7 @@ export function RefrigeratorServiceView({ slug = "refrigerator-service", content
       </section>
 
       <BrandsWeService />
-      <HowItWorks
-        eyebrow={content?.walkthroughEyebrow}
-        title={content?.walkthroughTitle}
-        highlight={content?.walkthroughHighlight}
-        description={content?.walkthroughDescription}
-        steps={content?.steps}
-      />
+      <HowItWorks />
       <AppDownloadStatsBanner title={content?.statsTitle} highlight={content?.statsHighlight} stats={content?.stats} />
       <ParallaxBanner
         eyebrow={content?.bannerEyebrow}

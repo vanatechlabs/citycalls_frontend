@@ -15,7 +15,7 @@ export const microwavePageContent: PublicServicePage = {
     { title: "Certified", subtitle: "Technicians" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Genuine", subtitle: "Magnetron & Parts" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ],
   walkthroughEyebrow: "Simple Kitchen Fix",
   walkthroughTitle: "How Microwave Repair Works",

@@ -15,7 +15,7 @@ export const televisionPageContent: PublicServicePage = {
     { title: "Certified", subtitle: "TV Engineers" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Original", subtitle: "Spare Parts" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ],
   walkthroughEyebrow: "Simple TV Care",
   walkthroughTitle: "How TV Repair Works",

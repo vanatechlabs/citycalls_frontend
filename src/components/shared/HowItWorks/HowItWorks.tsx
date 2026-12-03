@@ -31,7 +31,7 @@ const defaultSteps = [
   { title: "Book a Service", description: "Select your preferred date & time, and instantly book our service online.", badge: "Step 01" },
   { title: "Expert Assigned", description: "A background-verified and highly trained technician is assigned to your booking.", badge: "Step 02" },
   { title: "Doorstep Repair", description: "Our expert visits your home, diagnoses the issue, and fixes it using genuine parts.", badge: "Step 03" },
-  { title: "Relax & Enjoy", description: "Experience a hassle-free repair with our 30-day post-service warranty.", badge: "Step 04" },
+  { title: "Relax & Enjoy", description: "Experience a hassle-free repair with our 90-day post-service warranty.", badge: "Step 04" },
 ];
 
 export type HowItWorksStep = { badge: string; title: string; description: string; image?: string; imageAlt?: string; icon?: string };

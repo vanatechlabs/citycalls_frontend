@@ -24,7 +24,7 @@ export const defaultServiceSidebarContent: ServiceSidebarContent = {
     "Doorstep repair by experts",
     "Genuine spare parts",
     "No hidden charges",
-    "Service warranty up to 30 days",
+    "Service warranty up to 90 days",
   ],
   contactTitle: "Contact Us",
   phone: "+91 74288 08884",
@@ -32,12 +32,12 @@ export const defaultServiceSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "Our Service Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     { q: "Do you service all refrigerator brands?", a: "Yes, our verified technicians repair all major refrigerator brands and models." },
     { q: "How long does refrigerator service take?", a: "Most refrigerator repairs are completed within 60–90 minutes, depending on the fault." },
     { q: "Do you use genuine spare parts?", a: "Yes, we use genuine or company-approved spare parts and explain the price before replacement." },
-    { q: "Do you provide warranty on service?", a: "Yes, eligible refrigerator repairs include up to a 30-day service warranty." },
+    { q: "Do you provide warranty on service?", a: "Yes, eligible refrigerator repairs include up to a 90-day service warranty." },
   ],
 };
 

@@ -70,7 +70,7 @@ export function cleaningSidebarContent(serviceName: string, whyChooseItems: stri
     email: "support@citycalls.in",
     hours: CLEANING_HOURS,
     coverageTitle: `${serviceName} Coverage`,
-    coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+    coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
     faqs,
   };
 }

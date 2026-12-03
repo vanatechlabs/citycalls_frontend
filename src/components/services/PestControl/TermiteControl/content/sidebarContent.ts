@@ -14,7 +14,7 @@ export const termiteControlSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "Termite Control Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     { q: "How do I know if I have termites?", a: "Look for mud tubes on walls, hollow-sounding wood, powdery residue near furniture and discarded wings near windows." },
     { q: "What is drill-fill-seal treatment?", a: "Small holes are drilled along wall and floor joints, filled with termiticide and sealed — creating a barrier the colony can't cross." },

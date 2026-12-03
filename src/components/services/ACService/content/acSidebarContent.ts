@@ -7,7 +7,7 @@ export const acSidebarContent: ServiceSidebarContent = {
     "Split, window and inverter AC experts",
     "Jet-pump deep cleaning",
     "Genuine parts and correct refrigerant",
-    "Service warranty up to 30 days",
+    "Service warranty up to 90 days",
   ],
   contactTitle: "AC Service Support",
   phone: "+91 74288 08884",
@@ -15,7 +15,7 @@ export const acSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "AC Service Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     {
       q: "Do you service split, window and inverter ACs?",
@@ -31,7 +31,7 @@ export const acSidebarContent: ServiceSidebarContent = {
     },
     {
       q: "Is there a warranty on AC repair?",
-      a: "Eligible AC repairs include up to a 30-day service warranty. Part warranties follow the manufacturer terms.",
+      a: "Eligible AC repairs include up to a 90-day service warranty. Part warranties follow the manufacturer terms.",
     },
   ],
 };

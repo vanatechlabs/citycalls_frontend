@@ -15,8 +15,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Logo } from "@/components/layout/Logo/Logo";
-import { allServices } from "@/data/services";
 import { DEFAULT_SOCIAL_LINKS, type PublicSocialLinks } from "@/lib/api/socialLinks";
+import { DEFAULT_FOOTER, type FooterContent, type FooterLink } from "@/lib/api/footer";
 const callIcon = "/assets/icons/call.webp";
 const mapIcon = "/assets/icons/maps.webp";
 const playIcon = "/assets/icons/play.webp";
@@ -189,7 +189,32 @@ function GlassHeading({ children, small = false }: { children: React.ReactNode; 
   );
 }
 
-export function Footer({ links = DEFAULT_SOCIAL_LINKS }: { links?: PublicSocialLinks }) {
+// One footer link column (Quick Links, Popular Services).
+function LinkList({ items }: { items: FooterLink[] }) {
+  return (
+    <motion.ul variants={container} className="space-y-4 text-[14px]">
+      {items.map(({ label, href }) => (
+        <motion.li key={`${label}-${href}`} variants={staggerItem}>
+          <Link
+            href={href}
+            className="text-white/90 hover:text-[#6ebe26] transition-all duration-200 flex items-center gap-2 group w-max"
+          >
+            <ChevronRight
+              size={14}
+              className="text-[#6ebe26] transition-transform group-hover:translate-x-1"
+            />
+            {label}
+          </Link>
+        </motion.li>
+      ))}
+    </motion.ul>
+  );
+}
+
+// `content` comes from Admin → Website Section → Footer (via SiteChrome).
+export function Footer({ links = DEFAULT_SOCIAL_LINKS, content = DEFAULT_FOOTER }: { links?: PublicSocialLinks; content?: FooterContent }) {
+  const f = content;
+  const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
   const footerRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: footerRef,
@@ -241,8 +266,7 @@ export function Footer({ links = DEFAULT_SOCIAL_LINKS }: { links?: PublicSocialL
               variants={fadeUp}
               className="mt-2 text-[14px] leading-relaxed text-white/90"
             >
-              Trusted home services in Ghaziabad — verified technicians, transparent pricing,
-              doorstep convenience.
+              {f.tagline}
             </motion.p>
 
             {socials.length > 0 && (
@@ -269,7 +293,7 @@ export function Footer({ links = DEFAULT_SOCIAL_LINKS }: { links?: PublicSocialL
             )}
 
             {/* Need Help Box */}
-            <motion.div
+            {f.helpPhone && <motion.div
               variants={fadeUp}
               whileHover={{ y: -4 }}
               className="mt-8 rounded-xl border border-white/10 bg-white/[0.02] p-4 flex items-center gap-4 w-max pr-8 transition-transform"
@@ -284,119 +308,86 @@ export function Footer({ links = DEFAULT_SOCIAL_LINKS }: { links?: PublicSocialL
                 className="h-12 w-12 object-contain shrink-0"
               />
               <div>
-                <p className="text-white text-[13px] font-medium">Need Help? Call Us</p>
-                <p className="text-[#6ebe26] text-xl font-semibold mt-0.5 tracking-wide">+91 74288 08884</p>
-                <p className="text-white/60 text-[11px] mt-1">Mon - Sun: 8:00 AM - 8:00 PM</p>
+                {f.helpTitle && <p className="text-white text-[13px] font-medium">{f.helpTitle}</p>}
+                <a href={telHref(f.helpPhone)} className="block text-[#6ebe26] text-xl font-semibold mt-0.5 tracking-wide">{f.helpPhone}</a>
+                {f.helpHours && <p className="text-white/60 text-[11px] mt-1">{f.helpHours}</p>}
               </div>
-            </motion.div>
+            </motion.div>}
           </motion.div>
 
           {/* Quick Links */}
           <motion.div variants={fadeUp}>
-            <GlassHeading>Quick Links</GlassHeading>
-            <motion.ul variants={container} className="space-y-4 text-[14px]">
-              {[
-                ["Home", "/"],
-                ["About Us", "/about"],
-                ["Blogs", "/blogs"],
-                ["Contact Us", "/contact"],
-                ["Terms & Conditions", "/terms"],
-                ["Privacy Policy", "/privacy"],
-              ].map(([label, href]) => (
-                <motion.li key={href} variants={staggerItem}>
-                  <Link
-                    href={href as string}
-                    className="text-white/90 hover:text-[#6ebe26] transition-all duration-200 flex items-center gap-2 group w-max"
-                  >
-                    <ChevronRight
-                      size={14}
-                      className="text-[#6ebe26] transition-transform group-hover:translate-x-1"
-                    />
-                    {label}
-                  </Link>
-                </motion.li>
-              ))}
-            </motion.ul>
+            <GlassHeading>{f.quickLinksTitle || "Quick Links"}</GlassHeading>
+            <LinkList items={f.quickLinks} />
           </motion.div>
 
           {/* Popular Services */}
           <motion.div variants={fadeUp}>
-            <GlassHeading>Popular Services</GlassHeading>
-            <motion.ul variants={container} className="space-y-4 text-[14px]">
-              {allServices.slice(0, 8).map((s) => (
-                <motion.li key={s.slug} variants={staggerItem}>
-                  <Link
-                    href={`/services/${s.slug}`}
-                    className="text-white/90 hover:text-[#6ebe26] transition-all duration-200 flex items-center gap-2 group w-max"
-                  >
-                    <ChevronRight
-                      size={14}
-                      className="text-[#6ebe26] transition-transform group-hover:translate-x-1"
-                    />
-                    {s.name}
-                  </Link>
-                </motion.li>
-              ))}
-            </motion.ul>
+            <GlassHeading>{f.servicesTitle || "Popular Services"}</GlassHeading>
+            <LinkList items={f.services} />
           </motion.div>
 
           {/* Get in Touch */}
           <motion.div variants={fadeUp} className="relative">
-            <GlassHeading>Get In Touch</GlassHeading>
+            <GlassHeading>{f.contactTitle || "Get In Touch"}</GlassHeading>
             <motion.ul variants={container} className="space-y-5 text-[14px]">
-              <motion.li variants={staggerItem} className="group flex gap-3 items-center">
-                <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
-                  <Phone size={16} className="relative" />
-                </span>
-                <span className="text-white/90">+91 74288 08884</span>
-              </motion.li>
-              <motion.li variants={staggerItem} className="group flex gap-3 items-center">
-                <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
-                  <Mail size={16} className="relative" />
-                </span>
-                <a href="mailto:support@citycalls.in" className="text-white/90 transition-colors hover:text-[#8fd14f]">support@citycalls.in</a>
-              </motion.li>
-              <motion.li variants={staggerItem} className="group flex gap-3 items-center">
-                <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
-                  <MapPin size={16} className="relative" />
-                </span>
-                <span className="text-white/90 leading-relaxed max-w-[220px]">
-                  First Floor, A 24, A Block, Sector 63, Noida, Uttar Pradesh 201301
-                </span>
-              </motion.li>
-              <motion.li variants={staggerItem} className="group flex gap-3 items-center">
-                <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
-                  <MapPin size={16} className="relative" />
-                </span>
-                <span className="text-white/90 leading-relaxed max-w-[220px]">
-                  Sector 10, Raj Nagar, Ghaziabad, Uttar Pradesh 201002
-                </span>
-              </motion.li>
+              {f.phone && (
+                <motion.li variants={staggerItem} className="group flex gap-3 items-center">
+                  <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
+                    <Phone size={16} className="relative" />
+                  </span>
+                  <a href={telHref(f.phone)} className="text-white/90 transition-colors hover:text-[#8fd14f]">{f.phone}</a>
+                </motion.li>
+              )}
+              {f.email && (
+                <motion.li variants={staggerItem} className="group flex gap-3 items-center">
+                  <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
+                    <Mail size={16} className="relative" />
+                  </span>
+                  <a href={`mailto:${f.email}`} className="text-white/90 transition-colors hover:text-[#8fd14f]">{f.email}</a>
+                </motion.li>
+              )}
+              {f.addresses.map((address) => (
+                <motion.li key={address} variants={staggerItem} className="group flex gap-3 items-center">
+                  <span className="footer-glass-icon grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8fd14f]">
+                    <MapPin size={16} className="relative" />
+                  </span>
+                  <span className="text-white/90 leading-relaxed max-w-[220px]">{address}</span>
+                </motion.li>
+              ))}
             </motion.ul>
 
-            <motion.div variants={fadeUp} className="mt-8">
-              <GlassHeading small>Download Our App</GlassHeading>
-              <motion.div variants={container} className="flex gap-3">
-                <motion.a
-                  variants={staggerItem}
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  href="#"
-                  className="block"
-                >
-                  <img loading="lazy" decoding="async" src={playIcon} alt="Get it on Google Play" className="h-10 w-auto object-contain" />
-                </motion.a>
-                <motion.a
-                  variants={staggerItem}
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  href="#"
-                  className="block"
-                >
-                  <img loading="lazy" decoding="async" src={appleIcon} alt="Download on the App Store" className="h-10 w-auto object-contain" />
-                </motion.a>
+            {(f.playStoreUrl || f.appStoreUrl) && (
+              <motion.div variants={fadeUp} className="mt-8">
+                <GlassHeading small>{f.appTitle || "Download Our App"}</GlassHeading>
+                <motion.div variants={container} className="flex gap-3">
+                  {f.playStoreUrl && (
+                    <motion.a
+                      variants={staggerItem}
+                      whileHover={{ scale: 1.06, y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                      href={f.playStoreUrl}
+                      {...(/^https?:/i.test(f.playStoreUrl) && { target: "_blank", rel: "noopener noreferrer" })}
+                      className="block"
+                    >
+                      <img loading="lazy" decoding="async" src={playIcon} alt="Get it on Google Play" className="h-10 w-auto object-contain" />
+                    </motion.a>
+                  )}
+                  {f.appStoreUrl && (
+                    <motion.a
+                      variants={staggerItem}
+                      whileHover={{ scale: 1.06, y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                      href={f.appStoreUrl}
+                      {...(/^https?:/i.test(f.appStoreUrl) && { target: "_blank", rel: "noopener noreferrer" })}
+                      className="block"
+                    >
+                      <img loading="lazy" decoding="async" src={appleIcon} alt="Download on the App Store" className="h-10 w-auto object-contain" />
+                    </motion.a>
+                  )}
+                </motion.div>
               </motion.div>
-            </motion.div>
+            )}
             <motion.img loading="lazy" decoding="async"
               initial={{ opacity: 0, x: 40 }}
               whileInView={{ opacity: 0.4, x: 0 }}
@@ -449,11 +440,14 @@ export function Footer({ links = DEFAULT_SOCIAL_LINKS }: { links?: PublicSocialL
           className="mt-3 border-t border-white/[0.06]"
         >
           <div className="pt-5 pb-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13.5px] text-white">
-            <p>© {new Date().getFullYear()} Citytimes India Co. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {f.copyright}</p>
             <div className="flex items-center gap-5">
-              <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-              <span className="w-px h-3 bg-[#6ebe26]" />
-              <Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link>
+              {f.bottomLinks.map(({ label, href }, i) => (
+                <span key={`${label}-${href}`} className="flex items-center gap-5">
+                  {i > 0 && <span className="w-px h-3 bg-[#6ebe26]" />}
+                  <Link href={href} className="hover:text-white transition-colors">{label}</Link>
+                </span>
+              ))}
             </div>
           </div>
         </motion.div>

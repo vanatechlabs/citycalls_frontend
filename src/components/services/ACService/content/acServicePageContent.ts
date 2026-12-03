@@ -16,7 +16,7 @@ export const acServicePageContent: PublicServicePage = {
     { title: "Certified", subtitle: "AC Experts" },
     { title: "Same Day", subtitle: "Service" },
     { title: "Upfront", subtitle: "Pricing" },
-    { title: "30-Day", subtitle: "Warranty" },
+    { title: "90-Day", subtitle: "Warranty" },
   ],
   walkthroughEyebrow: "Simple AC Care",
   walkthroughTitle: "How AC Service Works",

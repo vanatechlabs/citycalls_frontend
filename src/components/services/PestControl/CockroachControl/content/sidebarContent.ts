@@ -14,7 +14,7 @@ export const cockroachControlSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "Cockroach Control Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     { q: "Do I need to empty my kitchen?", a: "No. Gel is applied in cracks and hinges, so food and utensils can stay — just keep counters clear." },
     { q: "Why do I see more cockroaches after treatment?", a: "That's normal for 2–3 days — the gel drives them out of hiding. Numbers drop sharply within a week." },

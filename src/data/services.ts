@@ -21,7 +21,7 @@ const commonFaqs = [
   },
   {
     q: "Do you offer a service warranty?",
-    a: "Yes — most repairs come with a 30-day service warranty. Spare parts carry the manufacturer warranty.",
+    a: "Yes — most repairs come with a 90-day service warranty. Spare parts carry the manufacturer warranty.",
   },
   {
     q: "How do I pay?",
@@ -53,7 +53,7 @@ export const serviceCategories: ServiceCategory[] = [
         duration: "45–90 min",
         brands: applianceBrands,
         issues: ["Not cooling", "Gas leak / refill", "Ice buildup", "Water leakage", "Compressor noise", "Door not sealing"],
-        included: ["Full diagnosis", "Genuine spare parts", "30-day service warranty", "Doorstep repair"],
+        included: ["Full diagnosis", "Genuine spare parts", "90-day service warranty", "Doorstep repair"],
       }),
       make({
         slug: "ac-service",
@@ -75,7 +75,7 @@ export const serviceCategories: ServiceCategory[] = [
         categoryId: "home-appliance",
         short: "Top-load, front-load, semi-automatic — repaired the same day.",
         description:
-          "Drum noise, drainage issues, PCB faults or bad bearings — we fix all makes and models with a 30-day warranty on labour.",
+          "Drum noise, drainage issues, PCB faults or bad bearings — we fix all makes and models with a 90-day warranty on labour.",
         image: s3,
         price: "₹299 visit charge",
         duration: "45–90 min",
@@ -95,7 +95,7 @@ export const serviceCategories: ServiceCategory[] = [
         duration: "45–75 min",
         brands: applianceBrands,
         issues: ["No display", "No sound", "Lines on screen", "Smart TV not connecting", "Remote / port issues", "Software update"],
-        included: ["Circuit board inspection", "Panel diagnostics", "Original spare parts", "30-day warranty"],
+        included: ["Circuit board inspection", "Panel diagnostics", "Original spare parts", "90-day warranty"],
       }),
       make({
         slug: "microwave-oven-services",

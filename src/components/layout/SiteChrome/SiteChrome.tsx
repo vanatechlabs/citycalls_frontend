@@ -5,6 +5,7 @@ import { LocationStrip } from "@/components/location/LocationStrip";
 import { fetchLocationPageLinks } from "@/lib/api/locationPages";
 import { fetchSocialLinks } from "@/lib/api/socialLinks";
 import { fetchSiteSettings } from "@/lib/api/siteSettings";
+import { fetchFooter } from "@/lib/api/footer";
 
 // Main CityCalls page frame (Navbar + content + Footer). Used by the (site)
 // route group and by the root not-found page so 404s keep the site chrome.
@@ -12,7 +13,10 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
   // Admin → Social Media: footer social icons, call and WhatsApp buttons.
   // Admin → Settings → Website Navbar: black navbar on, or see-through over banners.
   // Admin → Blog Section → Location Page List: city links above the footer.
-  const [socialLinks, { solidNavbar }, locationLinks] = await Promise.all([fetchSocialLinks(), fetchSiteSettings(), fetchLocationPageLinks()]);
+  // Admin → Website Section → Footer: the footer's text, links and contacts.
+  const [socialLinks, { solidNavbar }, locationLinks, footer] = await Promise.all([
+    fetchSocialLinks(), fetchSiteSettings(), fetchLocationPageLinks(), fetchFooter(),
+  ]);
 
   return (
     // With the black navbar the banners don't sit under it, so they need no room for it.
@@ -21,7 +25,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
       <Navbar solid={solidNavbar} />
       <main className="flex-1">{children}</main>
       <LocationStrip links={locationLinks} />
-      <Footer links={socialLinks} />
+      <Footer links={socialLinks} content={footer} />
     </div>
   );
 }

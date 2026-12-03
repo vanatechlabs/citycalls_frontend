@@ -14,7 +14,7 @@ export const generalPestControlSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "Pest Control Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     { q: "Is the treatment safe for kids and pets?", a: "Yes. We use government-approved, low-toxicity chemicals. Keep kids and pets out of treated rooms for 2–3 hours." },
     { q: "Do I need to leave the house?", a: "No. Gel treatment needs no vacating; for spray, keep treated rooms closed for about 2 hours." },

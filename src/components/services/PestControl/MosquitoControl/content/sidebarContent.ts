@@ -14,7 +14,7 @@ export const mosquitoControlSidebarContent: ServiceSidebarContent = {
   email: "support@citycalls.in",
   hours: "Mon-Sat: 9:00 AM – 8:00 PM",
   coverageTitle: "Mosquito Control Coverage",
-  coverageLines: ["All major areas in Ghaziabad", "and nearby locations."],
+  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
   faqs: [
     { q: "How long does the treatment last?", a: "Indoor residual spray lasts 3–4 weeks. In monsoon we recommend a monthly treatment for continuous protection." },
     { q: "Is fogging safe to breathe?", a: "Keep windows closed and stay indoors for about 30 minutes after outdoor fogging; indoor spray rooms need 2 hours before use." },

@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 import { AppDownloadStatsBanner } from "@/components/shared/AppDownloadStatsBanner";
-import { HowItWorks } from "@/components/shared/HowItWorks/HowItWorks";
+// Same "How it works" as the home page (Admin → Website Section → How It Works).
+import { HowItWorks } from "@/components/home/HowItWorks/HowItWorks";
 import { HeroSection } from "@/components/services/RefrigeratorService/HeroSection/HeroSection";
 import { ParallaxBanner } from "@/components/services/RefrigeratorService/ParallaxBanner/ParallaxBanner";
 import { ServiceAreas } from "@/components/services/RefrigeratorService/ServiceAreas/ServiceAreas";
@@ -50,13 +51,7 @@ export function ApplianceServiceView({ config, content, background }: ApplianceS
       </section>
 
       <BrandsWeService title={config.brandsTitle} brands={config.showcaseBrands} icon={ISSUE_ICONS[config.brandIcon]} />
-      <HowItWorks
-        eyebrow={page.walkthroughEyebrow}
-        title={page.walkthroughTitle}
-        highlight={page.walkthroughHighlight}
-        description={page.walkthroughDescription}
-        steps={page.steps}
-      />
+      <HowItWorks />
       <AppDownloadStatsBanner title={page.statsTitle} highlight={page.statsHighlight} stats={page.stats} />
       <ParallaxBanner
         eyebrow={page.bannerEyebrow}
