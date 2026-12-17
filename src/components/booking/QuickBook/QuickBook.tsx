@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import gsap from "gsap";
-import { ArrowRight, Check, CheckCircle, ChevronDown, Loader2, Phone, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { ArrowRight, Check, CheckCircle, ChevronDown, Loader2, Phone, Plus, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { serviceCategories } from "@/data/services";
 import { fetchCityCallsNavbarMenus } from "@/lib/api/navbar";
 import { submitQuickBooking } from "@/lib/api/bookings";
@@ -23,6 +23,9 @@ const FALLBACK_SERVICES: ServiceOption[] = serviceCategories.flatMap((cat) =>
   cat.services.map((s) => ({ name: s.name, path: `/services/${s.slug}`, group: cat.label }))
 );
 const NOT_SURE: ServiceOption = { name: "Not sure — please call me", group: "Other" };
+// A service that isn't in the list — the visitor types it in.
+const OTHERS: ServiceOption = { name: "Others", group: "Other" };
+const sameOption = (a: ServiceOption, b: ServiceOption) => a.name === b.name && a.group === b.group;
 
 // Same field styles as the main booking form (BookingModal → Step1).
 const LABEL = "mb-1.5 block text-[11px] font-bold text-ink";
@@ -332,6 +335,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [selected, setSelected] = useState<ServiceOption[]>([]);
+  const [otherService, setOtherService] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -361,9 +365,10 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
     [services]
   );
 
-  const isSelected = (s: ServiceOption) => selected.some((x) => x.name === s.name && x.group === s.group);
+  const isSelected = (s: ServiceOption) => selected.some((x) => sameOption(x, s));
+  const wantsOther = isSelected(OTHERS);
   function toggleService(s: ServiceOption) {
-    setSelected((prev) => (isSelected(s) ? prev.filter((x) => !(x.name === s.name && x.group === s.group)) : [...prev, s]));
+    setSelected((prev) => (isSelected(s) ? prev.filter((x) => !sameOption(x, s)) : [...prev, s]));
   }
 
   async function submit(e: React.FormEvent) {
@@ -372,7 +377,10 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
     if (name.trim().length < 2) return setError("Please enter your name.");
     if (!/^[6-9]\d{9}$/.test(phone)) return setError("Please enter a valid 10-digit mobile number.");
     if (selected.length === 0) return setError("Please choose at least one service.");
-    const serviceNames = selected.map((s) => s.name).join(", ");
+    // Services are sent comma-separated, so commas in the typed one become " / ".
+    const other = otherService.trim().replace(/\s*,\s*/g, " / ");
+    if (wantsOther && other.length < 2) return setError("Please type the service you need.");
+    const serviceNames = selected.map((s) => (sameOption(s, OTHERS) ? `Other: ${other}` : s.name)).join(", ");
 
     setSending(true);
     try {
@@ -398,6 +406,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
     setName("");
     setPhone("");
     setSelected([]);
+    setOtherService("");
     setMessage("");
     setError("");
     setDone(null);
@@ -418,7 +427,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
         exit={{ opacity: 0, y: 16, scale: 0.97, filter: "blur(6px)" }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative flex max-h-[90vh] w-[95vw] max-w-[860px] flex-col overflow-hidden rounded-md bg-white md:flex-row"
+        className="relative flex max-h-[92vh] w-[95vw] max-w-[860px] flex-col overflow-hidden rounded-md bg-white md:max-h-[90vh] md:flex-row"
         style={{ boxShadow: "rgba(0, 0, 0, 0.02) 0px 1px 3px 0px, rgba(27, 31, 35, 0.15) 0px 0px 0px 1px" }}
       >
         <button
@@ -436,12 +445,12 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
         </div>
 
         {/* Right: the form */}
-        <div data-lenis-prevent className="relative flex-1 overflow-y-auto p-6 pt-5 md:p-8 md:pt-6">
+        <div data-lenis-prevent className="relative flex-1 overflow-y-auto p-5 pt-4 md:px-7 md:pb-5 md:pt-5">
           <div className="pointer-events-none absolute right-16 top-1 z-10">
             <DotLottieReact src={HELPER_LOTTIE} loop autoplay className="h-[64px] w-[64px]" />
           </div>
 
-          <div className="mb-5 pr-24">
+          <div className="mb-3 pr-24">
             <h2 id="quick-book-title" className="flex flex-wrap items-center gap-x-1 font-sans text-[22px] font-black uppercase leading-tight tracking-tight text-ink">
               <span>Quick</span>
               <span className="relative inline-block text-[#f59e0b]">
@@ -475,7 +484,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex min-h-[460px] flex-col items-center justify-center p-8 text-center md:p-12"
+                className="flex min-h-[380px] flex-col items-center justify-center p-8 text-center md:p-10"
               >
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring", stiffness: 200 }}>
                   <CheckCircle className="mb-6 h-24 w-24 text-green-500" />
@@ -516,12 +525,12 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
               </motion.div>
             ) : (
               <>
-                <form id="quick-book-form" onSubmit={(e) => void submit(e)} className="px-4 pb-4 pt-3 md:px-5 md:pb-5" noValidate>
-                  <h3 className="text-[14px] font-bold text-ink">Your Details</h3>
-                  <p className="mb-4 mt-0.5 text-[11px] font-medium text-ink/60">Tell us what you need — we&apos;ll call you back to book the visit.</p>
+                <form id="quick-book-form" onSubmit={(e) => void submit(e)} className="px-4 pb-3 pt-3 md:px-5 md:pb-4" noValidate>
+                  <h3 className="mb-2 text-[14px] font-bold text-ink sm:mb-0">Your Details</h3>
+                  <p className="mb-3 mt-0.5 hidden text-[11px] font-medium text-ink/60 sm:block">Tell us what you need — we&apos;ll call you back to book the visit.</p>
 
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
                         <label className={LABEL} htmlFor="qb-name">Full Name <span className="text-red-500">*</span></label>
                         <input id="qb-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Enter your full name" className={INPUT} autoComplete="name" />
@@ -552,26 +561,37 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
                         <span className="font-medium text-ink/50">(you can pick more than one)</span>
                       </span>
                       <ServicePicker services={services} selected={selected} isSelected={isSelected} onToggle={toggleService} />
-                      {popular.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <span className="text-[10px] font-semibold text-ink/50">Popular:</span>
-                          {popular.map(({ label, option }) => {
-                            const active = isSelected(option);
-                            return (
-                              <button
-                                key={label}
-                                type="button"
-                                onClick={() => toggleService(option)}
-                                className={`rounded border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                                  active ? "border-[#3e8914] bg-[#3e8914] text-white" : "border-[#3e8914]/25 bg-[#3e8914]/10 text-[#2f6b0f] hover:bg-[#3e8914]/20"
-                                }`}
-                              >
-                                {active && <Check className="mr-0.5 inline h-3 w-3" strokeWidth={3} />}
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-semibold text-ink/50">Popular:</span>
+                        {[...popular, { label: OTHERS.name, option: OTHERS }].map(({ label, option }) => {
+                          const active = isSelected(option);
+                          return (
+                            <button
+                              key={label}
+                              type="button"
+                              onClick={() => toggleService(option)}
+                              aria-pressed={active}
+                              className={`rounded border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                                active ? "border-[#3e8914] bg-[#3e8914] text-white" : "border-[#3e8914]/25 bg-[#3e8914]/10 text-[#2f6b0f] hover:bg-[#3e8914]/20"
+                              }`}
+                            >
+                              {active ? <Check className="mr-0.5 inline h-3 w-3" strokeWidth={3} /> : option === OTHERS && <Plus className="mr-0.5 inline h-3 w-3" strokeWidth={3} />}
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {wantsOther && (
+                        <input
+                          id="qb-other"
+                          value={otherService}
+                          onChange={(e) => setOtherService(e.target.value)}
+                          maxLength={80}
+                          autoFocus
+                          aria-label="Your service"
+                          placeholder="Type the service you need, e.g. Inverter repair"
+                          className={`${INPUT} mt-2`}
+                        />
                       )}
                     </div>
 
@@ -582,7 +602,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         maxLength={500}
-                        rows={3}
+                        rows={2}
                         placeholder="e.g. Fridge not cooling since yesterday, evening visit preferred"
                         className={`${INPUT} resize-none`}
                       />
@@ -592,8 +612,8 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
                   {error && <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-600">{error}</p>}
                 </form>
 
-                <div className="flex flex-col justify-between gap-3 border-t border-black/5 bg-black/[0.01] p-4 md:flex-row md:items-center">
-                  <div className="flex items-center justify-center gap-1.5 text-blue-600 md:justify-start">
+                <div className="flex items-center justify-between gap-3 border-t border-black/5 bg-black/[0.01] px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-blue-600">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                     <span className="text-[10px] font-medium">Your information is 100% secure and will never be shared.</span>
                   </div>
@@ -610,7 +630,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
             )}
           </div>
 
-          <p className="mt-4 text-center text-[11px] font-medium text-ink/60">
+          <p className="mt-3 text-center text-[11px] font-medium text-ink/60">
             Prefer to talk now?{" "}
             <a href={`tel:${SUPPORT_TEL}`} className="inline-flex items-center gap-1 font-bold text-[#3e8914] hover:underline">
               <Phone className="h-3 w-3" /> {SUPPORT_PHONE}
@@ -648,13 +668,17 @@ function ServicePicker({
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
+  const q = query.trim().toLowerCase();
+  const matches = useMemo(
+    () => services.filter((s) => !q || s.name.toLowerCase().includes(q) || s.group.toLowerCase().includes(q)),
+    [services, q]
+  );
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = [...services, NOT_SURE].filter((s) => !q || s.name.toLowerCase().includes(q) || s.group.toLowerCase().includes(q));
     const byGroup = new Map<string, ServiceOption[]>();
-    list.forEach((s) => byGroup.set(s.group, [...(byGroup.get(s.group) ?? []), s]));
+    // "Not sure" and "Others" stay at the end whatever is searched.
+    [...matches, NOT_SURE, OTHERS].forEach((s) => byGroup.set(s.group, [...(byGroup.get(s.group) ?? []), s]));
     return [...byGroup.entries()];
-  }, [services, query]);
+  }, [matches]);
 
   return (
     <div ref={boxRef} className="relative">
@@ -702,33 +726,32 @@ function ServicePicker({
             />
           </div>
           <ul role="listbox" aria-multiselectable="true" data-lenis-prevent className="max-h-52 overflow-y-auto py-1">
-            {groups.length === 0 ? (
-              <li className="px-3 py-3 text-[12px] text-ink/50">No service found — choose &quot;Not sure&quot; and tell us in the message.</li>
-            ) : (
-              groups.map(([group, items]) => (
-                <li key={group}>
-                  <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-[#3e8914]">{group}</p>
-                  {items.map((s) => {
-                    const checked = isSelected(s);
-                    return (
-                      <button
-                        key={`${s.group}-${s.name}`}
-                        type="button"
-                        role="option"
-                        aria-selected={checked}
-                        onClick={() => onToggle(s)}
-                        className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] transition-colors hover:bg-[#3e8914]/5 ${checked ? "font-bold text-[#2f6b0f]" : "font-medium text-ink"}`}
-                      >
-                        <span className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border ${checked ? "border-[#3e8914] bg-[#3e8914]" : "border-black/30"}`}>
-                          {checked && <Check className="h-2.5 w-2.5 text-white" strokeWidth={3.5} />}
-                        </span>
-                        {s.name}
-                      </button>
-                    );
-                  })}
-                </li>
-              ))
+            {matches.length === 0 && (
+              <li className="px-3 pt-2 text-[12px] text-ink/50">No service found — choose &quot;Others&quot; and type it in.</li>
             )}
+            {groups.map(([group, items]) => (
+              <li key={group}>
+                <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-[#3e8914]">{group}</p>
+                {items.map((s) => {
+                  const checked = isSelected(s);
+                  return (
+                    <button
+                      key={`${s.group}-${s.name}`}
+                      type="button"
+                      role="option"
+                      aria-selected={checked}
+                      onClick={() => onToggle(s)}
+                      className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] transition-colors hover:bg-[#3e8914]/5 ${checked ? "font-bold text-[#2f6b0f]" : "font-medium text-ink"}`}
+                    >
+                      <span className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border ${checked ? "border-[#3e8914] bg-[#3e8914]" : "border-black/30"}`}>
+                        {checked && <Check className="h-2.5 w-2.5 text-white" strokeWidth={3.5} />}
+                      </span>
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </li>
+            ))}
           </ul>
           <div className="flex items-center justify-between border-t border-black/5 px-3 py-2">
             <span className="text-[11px] font-medium text-ink/60">{selected.length} selected</span>

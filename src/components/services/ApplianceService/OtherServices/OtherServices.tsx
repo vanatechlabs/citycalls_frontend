@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ServiceCardsGrid, type ServiceCard } from "@/components/services/ServiceCards/ServiceCardsGrid";
+import { CARDS_PER_ROW, ServiceCardsGrid, type ServiceCard } from "@/components/services/ServiceCards/ServiceCardsGrid";
 import { allServices } from "@/data/services";
 import { fetchCityCallsOurServices, resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
-import { fetchCityCallsNavbarMenus } from "@/lib/api/navbar";
+import { fetchCityCallsNavbarMenus, type PublicNavbarService } from "@/lib/api/navbar";
 
 export type OtherServiceCard = ServiceCard;
 
@@ -68,11 +68,18 @@ export function OtherServices({
         const here = clean(pathname);
         const current = menus.find((m) => m.services.some((s) => clean(s.path) === here));
         if (!current) return;
+        // Each link once, never the page being viewed.
+        const seen = new Set([here]);
+        const unseen = (links: PublicNavbarService[]) =>
+          links.filter((s) => !seen.has(clean(s.path)) && seen.add(clean(s.path)));
+        const others = unseen(current.services);
+        // A part-filled last row is topped up from the other menus, so no gap is left.
+        const gap = (CARDS_PER_ROW - (others.length % CARDS_PER_ROW)) % CARDS_PER_ROW;
+        const fillers = unseen(menus.filter((m) => m !== current).flatMap((m) => m.services)).slice(0, gap);
         setMenu({
           path: pathname,
           name: current.name,
-          cards: current.services
-            .filter((s) => clean(s.path) !== here)
+          cards: [...others, ...fillers]
             .map((s) => {
               const serviceSlug = lastSegment(s.path);
               const home = homeCards.find((c) => clean(c.path) === clean(s.path));

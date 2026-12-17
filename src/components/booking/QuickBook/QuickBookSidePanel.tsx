@@ -13,7 +13,7 @@ const POINTS: { icon: LucideIcon; title: string; text: string }[] = [
 // three promises and the quick.png illustration at the bottom.
 export function QuickBookSidePanel() {
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#eef8e8] via-[#f7fcf4] to-white px-7 pt-7">
+    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#eef8e8] via-[#f7fcf4] to-white px-7 pt-6">
       {/* Soft background circles */}
       <span aria-hidden className="pointer-events-none absolute -right-24 top-16 h-64 w-64 rounded-full bg-white/50" />
       <span aria-hidden className="pointer-events-none absolute -left-16 bottom-10 h-56 w-56 rounded-full bg-[#3e8914]/[0.04]" />
@@ -24,7 +24,7 @@ export function QuickBookSidePanel() {
           Instant Booking
         </span>
 
-        <h3 className="mt-4 text-[34px] font-extrabold leading-[1.08] tracking-tight text-ink">
+        <h3 className="mt-3 text-[30px] font-extrabold leading-[1.08] tracking-tight text-ink">
           Book a<br />
           Service in<br />
           <span className="text-[#3e8914]">30 Seconds</span>
@@ -38,7 +38,7 @@ export function QuickBookSidePanel() {
           Share a few details and our team will call you back to confirm your visit.
         </p>
 
-        <ul className="mt-5 space-y-3.5">
+        <ul className="mt-4 space-y-3">
           {POINTS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center">
@@ -54,14 +54,14 @@ export function QuickBookSidePanel() {
       </div>
 
       {/* Illustration: calendar, bell and "We'll call you soon!" phone */}
-      <div className="relative -mx-3 mt-auto shrink-0 pb-4 pt-4">
+      <div className="relative -mx-3 mt-auto shrink-0 pb-3 pt-3">
         <Image
           src="/assets/icons/quick.webp"
           alt="Calendar with a tick and a phone saying we'll call you soon"
           width={1460}
           height={880}
           sizes="320px"
-          className="h-auto w-full"
+          className="h-auto max-h-[170px] w-full object-contain"
         />
       </div>
     </div>

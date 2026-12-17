@@ -31,6 +31,8 @@ export interface PublicLocationPage extends LocationPageLink {
   canonicalTag: string;
   ogTitle: string;
   ogImage: string;
+  // Pasted og:* / twitter:* tags (missing on pages saved before the field).
+  openGraphTags?: string;
   schemaMarkup: string;
   updatedAt?: string;
   // The same page in other cities, and other pages for this city.

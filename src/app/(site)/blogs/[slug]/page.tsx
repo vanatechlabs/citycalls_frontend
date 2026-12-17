@@ -34,11 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       authors: [blog.author],
       images: [image ? { url: image, alt: blog.imageAlt || blog.title } : DEFAULT_OG_IMAGE],
     },
+    // Twitter falls back to the OG values.
     twitter: {
-      card: "summary_large_image",
-      title: blog.ogTitle || tags["twitter:title"] || title,
-      description: tags["twitter:description"] || description,
-      images: [image || DEFAULT_OG_IMAGE.url],
+      card: tags["twitter:card"] === "summary" ? "summary" : "summary_large_image",
+      title: tags["twitter:title"] || blog.ogTitle || tags["og:title"] || title,
+      description: tags["twitter:description"] || tags["og:description"] || description,
+      images: [tags["twitter:image"] || image || DEFAULT_OG_IMAGE.url],
     },
   };
 }

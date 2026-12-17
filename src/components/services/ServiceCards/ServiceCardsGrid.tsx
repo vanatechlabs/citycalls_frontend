@@ -22,7 +22,7 @@ export interface ServiceCard {
   bookingName?: string;
 }
 
-const CARDS_PER_ROW = 4;
+export const CARDS_PER_ROW = 4;
 
 // The home page's Our Services card, in a 4-per-row grid. "Book Service"
 // opens that service's booking form right here; the photo and name open its page.
@@ -32,7 +32,9 @@ const CARDS_PER_ROW = 4;
 export function ServiceCardsGrid({ cards, rowsPerStep }: { cards: ServiceCard[]; rowsPerStep?: number }) {
   const [booking, setBooking] = useState<ServiceCard | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const step = rowsPerStep ? rowsPerStep * CARDS_PER_ROW : cards.length;
+  // Without rowsPerStep every card shows — also when the list grows after
+  // the first render (e.g. once the Navbar List menu has loaded).
+  const step = rowsPerStep ? rowsPerStep * CARDS_PER_ROW : Infinity;
   const [shown, setShown] = useState(step);
   const allShown = shown >= cards.length;
 

@@ -7,7 +7,7 @@ import { resolveShareImageUrl, resolveWebsiteImageUrl } from "@/lib/api/cityCall
 import { fetchLocationPage, type PublicLocationPage } from "@/lib/api/locationPages";
 import { fetchPageBackground } from "@/lib/api/pageBackgrounds";
 import { fetchPublicServicePage } from "@/lib/api/servicePages";
-import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo/seoMetadata";
+import { DEFAULT_OG_IMAGE, SITE_URL, parseMetaTags } from "@/lib/seo/seoMetadata";
 
 // City location pages from Admin → Blog Section → Add Location Page, at the
 // site root like Design House's (citycalls.in/refrigerator-service-in-noida).
@@ -22,11 +22,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await fetchLocationPage(slug);
   if (!page) return { title: "Page not found | CityCalls" };
 
+  // The admin's pasted OG / Twitter tags fill in what the fields above leave
+  // open; Twitter falls back to the OG values.
+  const tags = parseMetaTags(page.openGraphTags);
   const title = page.metaTitle || `${page.title} | CityCalls`;
   const description = page.metaDescription || page.shortDescription;
   const canonical = page.canonicalTag || `${SITE_URL}/${page.slug}`;
-  const image = page.ogImage || page.heroImage;
+  const uploaded = page.ogImage || page.heroImage;
+  const image = uploaded ? resolveShareImageUrl(uploaded) : tags["og:image"];
   const keywords = page.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean);
+  const ogTitle = page.ogTitle || tags["og:title"] || title;
+  const ogDescription = tags["og:description"] || description;
 
   return {
     title,
@@ -34,19 +40,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(keywords.length && { keywords }),
     alternates: { canonical },
     openGraph: {
-      type: "website",
-      siteName: "CityCalls",
-      title: page.ogTitle || title,
-      description,
-      url: canonical,
-      locale: "en_IN",
-      images: [image ? { url: resolveShareImageUrl(image), alt: page.heroImageAlt || page.title } : DEFAULT_OG_IMAGE],
+      type: tags["og:type"] === "article" ? "article" : "website",
+      siteName: tags["og:site_name"] || "CityCalls",
+      title: ogTitle,
+      description: ogDescription,
+      url: tags["og:url"] || canonical,
+      locale: tags["og:locale"] || "en_IN",
+      images: [image ? { url: image, alt: tags["og:image:alt"] || page.heroImageAlt || page.title } : DEFAULT_OG_IMAGE],
     },
     twitter: {
-      card: "summary_large_image",
-      title: page.ogTitle || title,
-      description,
-      images: [image ? resolveShareImageUrl(image) : DEFAULT_OG_IMAGE.url],
+      card: tags["twitter:card"] === "summary" ? "summary" : "summary_large_image",
+      title: tags["twitter:title"] || ogTitle,
+      description: tags["twitter:description"] || ogDescription,
+      images: [tags["twitter:image"] || image || DEFAULT_OG_IMAGE.url],
     },
   };
 }
