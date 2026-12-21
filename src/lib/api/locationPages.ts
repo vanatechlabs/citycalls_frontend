@@ -14,6 +14,14 @@ export interface LocationPageLink {
   title: string;
 }
 
+// A location page's area (sub location page), at /<location page>/<slug>.
+export interface SubLocationLink {
+  _id: string;
+  slug: string;
+  location: string;
+  title: string;
+}
+
 export interface PublicLocationPage extends LocationPageLink {
   menuName: string;
   heroEyebrow: string;
@@ -38,6 +46,35 @@ export interface PublicLocationPage extends LocationPageLink {
   // The same page in other cities, and other pages for this city.
   otherCities: LocationPageLink[];
   sameCity: LocationPageLink[];
+  // Its published areas (missing from an older API).
+  subLocations?: SubLocationLink[];
+}
+
+// citycalls.in/<location page>/<slug>: hero, content and SEO like a location
+// page; the service and city come from its location page (`parent`).
+export interface PublicSubLocationPage
+  extends Omit<PublicLocationPage, "pageType" | "serviceName" | "servicePath" | "menuName" | "otherCities" | "sameCity" | "subLocations"> {
+  parent: Pick<PublicLocationPage, "_id" | "pageType" | "serviceName" | "servicePath" | "menuName" | "location" | "slug" | "title" | "heroImage" | "heroImageAlt">;
+  // The location page's other published areas.
+  otherAreas: SubLocationLink[];
+}
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+
+// null when there's no published page at /<parentSlug>/<slug> (or the API is down).
+export async function fetchSubLocationPage(parentSlug: string, slug: string): Promise<PublicSubLocationPage | null> {
+  if (!SLUG.test(parentSlug) || !SLUG.test(slug)) return null;
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/public/websites/city-calls/sub-location-pages/${encodeURIComponent(parentSlug.toLowerCase())}/${encodeURIComponent(slug.toLowerCase())}`,
+      { next: { revalidate: REVALIDATE_SECONDS }, headers: { Accept: "application/json" } }
+    );
+    if (!response.ok) return null;
+    const payload = (await response.json()) as ApiEnvelope<PublicSubLocationPage>;
+    return payload.data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 interface ApiEnvelope<T> {

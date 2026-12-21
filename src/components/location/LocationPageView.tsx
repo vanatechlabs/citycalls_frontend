@@ -2,25 +2,37 @@ import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
 import { HeroSection } from "@/components/services/RefrigeratorService/HeroSection/HeroSection";
 import { ServiceCardsGrid } from "@/components/services/ServiceCards/ServiceCardsGrid";
-import type { LocationPageLink, PublicLocationPage } from "@/lib/api/locationPages";
+import type { PublicLocationPage } from "@/lib/api/locationPages";
 import { resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
 import type { LocationCards } from "./locationCards";
+
+// A chip linking to a location / sub location page.
+interface PageLink {
+  _id: string;
+  title: string;
+  path: string;
+  label: string;
+}
 
 interface LocationPageViewProps {
   page: PublicLocationPage;
   cards: LocationCards;
   // Photo for the hero when the page has none of its own.
   fallbackImage: string;
+  // The page's own path (default /<slug>; a sub location page is deeper).
+  path?: string;
+  // Area links: a location page's sub locations, or a sub location's neighbours.
+  areas?: { title: string; links: { _id: string; title: string; path: string; location: string }[] };
 }
 
 // citycalls.in/<slug> — a service (or the whole of CityCalls) in one city:
 // the service-page hero, the admin's content, the services as cards titled
 // for the city, then links to the same page in other cities (internal links
 // for SEO, like Design House's location chips).
-export function LocationPageView({ page, cards, fallbackImage }: LocationPageViewProps) {
+export function LocationPageView({ page, cards, fallbackImage, path = `/${page.slug}`, areas }: LocationPageViewProps) {
   const heroImage = page.heroImage ? resolveWebsiteImageUrl(page.heroImage, 2000) : fallbackImage;
   const background = {
-    pagePath: `/${page.slug}`,
+    pagePath: path,
     subheading: page.heroEyebrow || "Professional & Reliable",
     heading: page.title,
     highlight: page.highlight || page.location,
@@ -104,13 +116,14 @@ export function LocationPageView({ page, cards, fallbackImage }: LocationPageVie
         </section>
       )}
 
-      <LocationLinks title={`${page.serviceName} in other cities`} links={page.otherCities} label={(l) => l.location} />
-      <LocationLinks title={`More services in ${page.location}`} links={page.sameCity} label={(l) => l.serviceName} muted />
+      {areas && <LocationLinks title={areas.title} links={areas.links.map((l) => ({ ...l, label: l.location }))} />}
+      <LocationLinks title={`${page.serviceName} in other cities`} links={page.otherCities.map((l) => ({ ...l, path: `/${l.slug}`, label: l.location }))} />
+      <LocationLinks title={`More services in ${page.location}`} links={page.sameCity.map((l) => ({ ...l, path: `/${l.slug}`, label: l.serviceName }))} muted />
     </>
   );
 }
 
-function LocationLinks({ title, links, label, muted = false }: { title: string; links: LocationPageLink[]; label: (link: LocationPageLink) => string; muted?: boolean }) {
+function LocationLinks({ title, links, muted = false }: { title: string; links: PageLink[]; muted?: boolean }) {
   if (links.length === 0) return null;
   return (
     <section className={`border-t border-black/5 py-8 ${muted ? "bg-white" : "bg-[#f7f9f4]"}`}>
@@ -120,12 +133,12 @@ function LocationLinks({ title, links, label, muted = false }: { title: string; 
           {links.map((link) => (
             <Link
               key={link._id}
-              href={`/${link.slug}`}
+              href={link.path}
               title={link.title}
               className="group inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-[12px] font-semibold text-ink/80 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-dark hover:bg-primary-dark hover:text-white hover:shadow-md"
             >
               <MapPin className="h-3 w-3 text-primary-dark transition-colors group-hover:text-white" />
-              {label(link)}
+              {link.label}
               <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
             </Link>
           ))}
