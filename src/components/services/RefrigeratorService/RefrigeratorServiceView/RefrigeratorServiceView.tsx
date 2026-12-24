@@ -9,10 +9,12 @@ import { ServiceSidebar } from "@/components/services/RefrigeratorService/Servic
 import { BrandsWeService } from "@/components/services/RefrigeratorService/BrandsWeService/BrandsWeService";
 // Same "How it works" as the home page (Admin → Website Section → How It Works).
 import { HowItWorks } from "@/components/home/HowItWorks/HowItWorks";
+import { CityCards } from "@/components/location/CityCards";
 import { ParallaxBanner } from "@/components/services/RefrigeratorService/ParallaxBanner/ParallaxBanner";
 import { ServiceAreas } from "@/components/services/RefrigeratorService/ServiceAreas/ServiceAreas";
 import { OtherServices } from "@/components/services/RefrigeratorService/OtherServices/OtherServices";
 import { AppDownloadStatsBanner } from "@/components/shared/AppDownloadStatsBanner";
+import type { CityCardsSection } from "@/lib/api/cityCards";
 import type { PublicPageBackground } from "@/lib/api/pageBackgrounds";
 import type { PublicServicePage } from "@/lib/api/servicePages";
 
@@ -20,9 +22,11 @@ interface RefrigeratorServiceViewProps {
   slug?: string;
   content?: PublicServicePage | null;
   background?: PublicPageBackground | null;
+  // Its city pages, shown as photo cards in place of the service areas.
+  cityCards?: CityCardsSection | null;
 }
 
-export function RefrigeratorServiceView({ slug = "refrigerator-service", content, background }: RefrigeratorServiceViewProps = {}) {
+export function RefrigeratorServiceView({ slug = "refrigerator-service", content, background, cityCards }: RefrigeratorServiceViewProps = {}) {
   const [currentStep, setCurrentStep] = useState(1);
   const staticService = findService(slug);
   const service = staticService ?? (content ? {
@@ -63,12 +67,16 @@ export function RefrigeratorServiceView({ slug = "refrigerator-service", content
         description={content?.bannerDescription}
         image={content?.bannerImage || undefined}
       />
-      <ServiceAreas
-        title={content?.areasTitle}
-        highlight={content?.areasHighlight}
-        description={content?.areasDescription}
-        areas={content?.areas}
-      />
+      {cityCards ? (
+        <CityCards section={cityCards} />
+      ) : (
+        <ServiceAreas
+          title={content?.areasTitle}
+          highlight={content?.areasHighlight}
+          description={content?.areasDescription}
+          areas={content?.areas}
+        />
+      )}
       <OtherServices />
     </div>
   );

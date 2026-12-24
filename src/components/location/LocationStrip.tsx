@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MapPin } from "lucide-react";
-import type { LocationPageLink } from "@/lib/api/locationPages";
+import type { LocationPageCard } from "@/lib/api/locationPages";
+import { hasCityCards } from "@/lib/hasCityCards";
 
 const clean = (path: string) => path.replace(/\/+$/, "").toLowerCase() || "/";
 
 // City links above the footer, like Design House's location chips: the home
 // page lists its "Home Services in <city>" pages, a service page its own
-// city pages (Admin → Blog Section → Location Page List). Nothing shows on
+// city pages (Admin → Blog Section → Location Page List). Home Appliance
+// services have them as photo cards inside the page instead. Nothing shows on
 // other pages, or when a page has no published city pages.
-export function LocationStrip({ links }: { links: LocationPageLink[] }) {
+export function LocationStrip({ links }: { links: LocationPageCard[] }) {
   const pathname = clean(usePathname() ?? "/");
   const here = links.filter((link) => clean(link.servicePath) === pathname);
-  if (here.length === 0) return null;
+  if (here.length === 0 || here.some(hasCityCards)) return null;
   const name = here[0].serviceName;
 
   return (

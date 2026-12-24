@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RefrigeratorServiceView } from "@/components/services/RefrigeratorService/RefrigeratorServiceView/RefrigeratorServiceView";
 import { SeoJsonLd } from "@/components/seo/SeoJsonLd";
+import { fetchCityCards } from "@/lib/api/cityCards";
 import { fetchPageBackground } from "@/lib/api/pageBackgrounds";
 import { fetchPublicServicePage } from "@/lib/api/servicePages";
 import { buildMetadata } from "@/lib/seo/seoMetadata";
@@ -21,11 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RefrigeratorServicePage() {
-  const [content, background] = await Promise.all([fetchPublicServicePage("refrigerator-service"), fetchPageBackground(PATH)]);
+  const [content, background, cityCards] = await Promise.all([
+    fetchPublicServicePage("refrigerator-service"),
+    fetchPageBackground(PATH),
+    fetchCityCards(PATH),
+  ]);
   return (
     <>
       <SeoJsonLd path={PATH} />
-      <RefrigeratorServiceView content={content} background={background} />
+      <RefrigeratorServiceView content={content} background={background} cityCards={cityCards} />
     </>
   );
 }

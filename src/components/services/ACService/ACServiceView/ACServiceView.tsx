@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AppDownloadStatsBanner } from "@/components/shared/AppDownloadStatsBanner";
 // Same "How it works" as the home page (Admin → Website Section → How It Works).
 import { HowItWorks } from "@/components/home/HowItWorks/HowItWorks";
+import { CityCards } from "@/components/location/CityCards";
 import { BookingForm } from "@/components/services/ACService/BookingForm/BookingForm";
 import { BrandsWeService } from "@/components/services/ACService/BrandsWeService/BrandsWeService";
 import { HeroSection } from "@/components/services/ACService/HeroSection/HeroSection";
@@ -13,10 +14,18 @@ import { ParallaxBanner } from "@/components/services/ACService/ParallaxBanner/P
 import { ServiceAreas } from "@/components/services/ACService/ServiceAreas/ServiceAreas";
 import { ServiceSidebar } from "@/components/services/ACService/ServiceSidebar/ServiceSidebar";
 import { acServicePageContent } from "@/components/services/ACService/content/acServicePageContent";
+import type { CityCardsSection } from "@/lib/api/cityCards";
 import type { PublicPageBackground } from "@/lib/api/pageBackgrounds";
 import type { PublicServicePage } from "@/lib/api/servicePages";
 
-export function ACServiceView({ content, background }: { content?: PublicServicePage | null; background?: PublicPageBackground | null }) {
+interface ACServiceViewProps {
+  content?: PublicServicePage | null;
+  background?: PublicPageBackground | null;
+  // Its city pages, shown as photo cards in place of the service areas.
+  cityCards?: CityCardsSection | null;
+}
+
+export function ACServiceView({ content, background, cityCards }: ACServiceViewProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const pageContent = content ?? acServicePageContent;
 
@@ -39,7 +48,11 @@ export function ACServiceView({ content, background }: { content?: PublicService
       <HowItWorks />
       <AppDownloadStatsBanner title={pageContent.statsTitle} highlight={pageContent.statsHighlight} stats={pageContent.stats} />
       <ParallaxBanner content={pageContent} />
-      <ServiceAreas content={pageContent} />
+      {cityCards ? (
+        <CityCards section={cityCards} />
+      ) : (
+        <ServiceAreas content={pageContent} />
+      )}
       <OtherServices />
     </div>
   );

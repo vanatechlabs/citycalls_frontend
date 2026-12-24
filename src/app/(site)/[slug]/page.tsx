@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationPageView } from "@/components/location/LocationPageView";
 import { buildLocationCards } from "@/components/location/locationCards";
+import { resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
 import { fetchLocationPage } from "@/lib/api/locationPages";
+import { fetchSocialLinks } from "@/lib/api/socialLinks";
 import { locationFallbackHero, locationPageJsonLd, locationPageMetadata } from "@/lib/seo/locationPageSeo";
 
 // City location pages from Admin → Blog Section → Add Location Page, at the
@@ -15,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await fetchLocationPage(slug);
   if (!page) return { title: "Page not found | CityCalls" };
-  return locationPageMetadata(page, `/${page.slug}`);
+  return locationPageMetadata(page, `/${page.slug}`, page.ogImage || page.heroImage ? "" : await locationFallbackHero(page));
 }
 
 export default async function LocationPage({ params }: Props) {
@@ -23,7 +25,11 @@ export default async function LocationPage({ params }: Props) {
   const page = await fetchLocationPage(slug);
   if (!page) notFound();
   const path = `/${page.slug}`;
-  const [cards, fallbackImage] = await Promise.all([buildLocationCards(page), page.heroImage ? Promise.resolve("") : locationFallbackHero(page)]);
+  const [cards, fallbackImage, contact] = await Promise.all([
+    buildLocationCards(page),
+    page.heroImage ? Promise.resolve("") : locationFallbackHero(page),
+    fetchSocialLinks(),
+  ]);
   const crumbs = [
     ...(page.pageType === "SERVICE" ? [{ name: page.serviceName, path: page.servicePath }] : []),
     { name: page.title, path },
@@ -34,11 +40,12 @@ export default async function LocationPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: locationPageJsonLd(page, path, crumbs, { "@type": "City", name: page.location }) }}
+        dangerouslySetInnerHTML={{ __html: locationPageJsonLd(page, path, crumbs, { "@type": "City", name: page.location }, page.heroImage ? resolveWebsiteImageUrl(page.heroImage) : fallbackImage) }}
       />
       <LocationPageView
         page={page}
         cards={cards}
+        contact={contact}
         fallbackImage={fallbackImage}
         areas={areas.length ? { title: `Areas we serve in ${page.location}`, links: areas } : undefined}
       />

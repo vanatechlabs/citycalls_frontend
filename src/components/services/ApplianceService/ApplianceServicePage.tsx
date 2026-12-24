@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { SeoJsonLd } from "@/components/seo/SeoJsonLd";
+import { fetchCityCards } from "@/lib/api/cityCards";
 import { fetchPageBackground } from "@/lib/api/pageBackgrounds";
 import { fetchPublicServicePage } from "@/lib/api/servicePages";
 import { buildMetadata } from "@/lib/seo/seoMetadata";
@@ -20,14 +21,15 @@ export async function applianceServiceMetadata(config: ApplianceServiceConfig): 
 }
 
 export async function ApplianceServicePage({ config }: { config: ApplianceServiceConfig }) {
-  const [content, background] = await Promise.all([
+  const [content, background, cityCards] = await Promise.all([
     fetchPublicServicePage(config.slug),
     fetchPageBackground(`/services/${config.slug}`),
+    fetchCityCards(`/services/${config.slug}`),
   ]);
   return (
     <>
       <SeoJsonLd path={`/services/${config.slug}`} />
-      <ApplianceServiceView config={config} content={content} background={background} />
+      <ApplianceServiceView config={config} content={content} background={background} cityCards={cityCards} />
     </>
   );
 }

@@ -4,6 +4,8 @@ import { HeroSection } from "@/components/services/RefrigeratorService/HeroSecti
 import { ServiceCardsGrid } from "@/components/services/ServiceCards/ServiceCardsGrid";
 import type { PublicLocationPage } from "@/lib/api/locationPages";
 import { resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
+import type { PublicSocialLinks } from "@/lib/api/socialLinks";
+import { LeadBar } from "./LeadBar";
 import type { LocationCards } from "./locationCards";
 
 // A chip linking to a location / sub location page.
@@ -17,6 +19,8 @@ interface PageLink {
 interface LocationPageViewProps {
   page: PublicLocationPage;
   cards: LocationCards;
+  // Call and WhatsApp numbers for the bar under the hero.
+  contact: PublicSocialLinks;
   // Photo for the hero when the page has none of its own.
   fallbackImage: string;
   // The page's own path (default /<slug>; a sub location page is deeper).
@@ -29,7 +33,7 @@ interface LocationPageViewProps {
 // the service-page hero, the admin's content, the services as cards titled
 // for the city, then links to the same page in other cities (internal links
 // for SEO, like Design House's location chips).
-export function LocationPageView({ page, cards, fallbackImage, path = `/${page.slug}`, areas }: LocationPageViewProps) {
+export function LocationPageView({ page, cards, contact, fallbackImage, path = `/${page.slug}`, areas }: LocationPageViewProps) {
   const heroImage = page.heroImage ? resolveWebsiteImageUrl(page.heroImage, 2000) : fallbackImage;
   const background = {
     pagePath: path,
@@ -45,6 +49,7 @@ export function LocationPageView({ page, cards, fallbackImage, path = `/${page.s
   return (
     <>
       <HeroSection service={{ slug: page.slug, name: page.serviceName, image: heroImage }} background={background} />
+      <LeadBar serviceName={page.serviceName} place={page.location} contact={contact} />
 
       {/* Content */}
       <section className="bg-white py-12 md:py-16">
@@ -116,34 +121,58 @@ export function LocationPageView({ page, cards, fallbackImage, path = `/${page.s
         </section>
       )}
 
-      {areas && <LocationLinks title={areas.title} links={areas.links.map((l) => ({ ...l, label: l.location }))} />}
       <LocationLinks title={`${page.serviceName} in other cities`} links={page.otherCities.map((l) => ({ ...l, path: `/${l.slug}`, label: l.location }))} />
-      <LocationLinks title={`More services in ${page.location}`} links={page.sameCity.map((l) => ({ ...l, path: `/${l.slug}`, label: l.serviceName }))} muted />
+      {/* A city with areas lists those; its other services are already in the cards above. */}
+      {areas ? (
+        <LocationLinks title={areas.title} links={areas.links.map((l) => ({ ...l, label: l.location }))} muted />
+      ) : (
+        <LocationLinks title={`More services in ${page.location}`} links={page.sameCity.map((l) => ({ ...l, path: `/${l.slug}`, label: l.serviceName }))} muted />
+      )}
     </>
   );
 }
 
+// More links than this fold behind "Show more"; they stay in the page for
+// search engines.
+const MAX_SHOWN = 36;
+
 function LocationLinks({ title, links, muted = false }: { title: string; links: PageLink[]; muted?: boolean }) {
   if (links.length === 0) return null;
+  // Don't fold just a handful.
+  const shown = links.length > MAX_SHOWN + 6 ? MAX_SHOWN : links.length;
   return (
     <section className={`border-t border-black/5 py-8 ${muted ? "bg-white" : "bg-[#f7f9f4]"}`}>
       <div className="container-x">
         <h2 className="mb-4 text-[13px] font-black uppercase tracking-[0.18em] text-ink/70">{title}</h2>
-        <div className="flex flex-wrap gap-2.5">
-          {links.map((link) => (
-            <Link
-              key={link._id}
-              href={link.path}
-              title={link.title}
-              className="group inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-[12px] font-semibold text-ink/80 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-dark hover:bg-primary-dark hover:text-white hover:shadow-md"
-            >
-              <MapPin className="h-3 w-3 text-primary-dark transition-colors group-hover:text-white" />
-              {link.label}
-              <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-            </Link>
-          ))}
-        </div>
+        <LinkChips links={links.slice(0, shown)} />
+        {links.length > shown && (
+          <details className="mt-2.5">
+            <summary className="mb-2.5 inline-flex cursor-pointer select-none rounded-md bg-[#2f6b0f] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3e8914]">
+              Show {links.length - shown} more
+            </summary>
+            <LinkChips links={links.slice(shown)} />
+          </details>
+        )}
       </div>
     </section>
+  );
+}
+
+function LinkChips({ links }: { links: PageLink[] }) {
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      {links.map((link) => (
+        <Link
+          key={link._id}
+          href={link.path}
+          title={link.title}
+          className="group inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-[12px] font-semibold text-ink/80 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-dark hover:bg-primary-dark hover:text-white hover:shadow-md"
+        >
+          <MapPin className="h-3 w-3 text-primary-dark transition-colors group-hover:text-white" />
+          {link.label}
+          <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+        </Link>
+      ))}
+    </div>
   );
 }

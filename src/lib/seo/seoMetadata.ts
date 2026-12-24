@@ -71,12 +71,12 @@ type OpenGraphType = "website" | "article";
 // The page's own metadata, overridden field by field by whatever the admin
 // filled in for this path.
 export async function buildMetadata(path: string, fallback: Metadata = {}): Promise<Metadata> {
-  const seo = await fetchSeoMeta(path);
-  if (!seo) return fallback;
+  const seo: Partial<PublicSeoMeta> = (await fetchSeoMeta(path)) ?? {};
 
   const tags = parseMetaTags(seo.openGraphTags);
   const title = seo.metaTitle || (typeof fallback.title === "string" ? fallback.title : undefined);
   const description = seo.metaDescription || fallback.description || undefined;
+  const canonical = seo.canonicalUrl || `${SITE_URL}${path === "/" ? "" : path}`;
   const image = seo.ogImage ? resolveShareImageUrl(seo.ogImage) : tags["og:image"];
   const keywords = seo.metaKeywords?.split(",").map((k) => k.trim()).filter(Boolean);
 
@@ -85,14 +85,14 @@ export async function buildMetadata(path: string, fallback: Metadata = {}): Prom
     ...(title && { title }),
     ...(description && { description }),
     ...(keywords?.length && { keywords }),
-    ...(seo.canonicalUrl && { alternates: { ...fallback.alternates, canonical: seo.canonicalUrl } }),
+    alternates: { ...fallback.alternates, canonical },
     openGraph: {
       ...fallback.openGraph,
       siteName: tags["og:site_name"] || "CityCalls",
       type: (tags["og:type"] === "article" ? "article" : "website") as OpenGraphType,
       title: tags["og:title"] || title,
       description: tags["og:description"] || description,
-      ...((tags["og:url"] || seo.canonicalUrl) && { url: tags["og:url"] || seo.canonicalUrl }),
+      url: tags["og:url"] || canonical,
       images: [image ? { url: image } : DEFAULT_OG_IMAGE],
     },
     twitter: {

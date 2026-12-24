@@ -1,8 +1,14 @@
+import { unstable_cache } from "next/cache";
 import type { ServiceCard } from "@/components/services/ServiceCards/ServiceCardsGrid";
 import { allServices } from "@/data/services";
 import { fetchCityCallsNavbarMenus } from "@/lib/api/navbar";
 import { fetchCityCallsOurServices, resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
 import type { PublicLocationPage } from "@/lib/api/locationPages";
+
+// Shared by every location page and kept for a minute: there are hundreds of
+// them, and each asking the API again would run into its request limit.
+const cachedMenus = unstable_cache(() => fetchCityCallsNavbarMenus(), ["location-cards-menus"], { revalidate: 60 });
+const cachedOurServices = unstable_cache(() => fetchCityCallsOurServices(), ["location-cards-services"], { revalidate: 60 });
 
 const clean = (path: string) => path.replace(/\/+$/, "").toLowerCase() || "/";
 const lastSegment = (path: string) => path.split("/").filter(Boolean).pop() ?? "";
@@ -16,13 +22,14 @@ export interface LocationCards {
 // Cards under a location page, titled for its city ("AC Service in Noida"):
 // a service page shows every service of its Navbar List menu (itself first),
 // the home page every service. A card links to that service's page for the
-// same city when one is published, else to the service page. Photo,
+// same city when one is published (localPaths: for the same area), else to
+// the service page. Photo,
 // description and price come from Our Services / the bundled data, like the
 // home page cards.
-export async function buildLocationCards(page: PublicLocationPage): Promise<LocationCards> {
+export async function buildLocationCards(page: PublicLocationPage, localPaths?: { servicePath: string; path: string }[]): Promise<LocationCards> {
   const [menus, homeCards] = await Promise.all([
-    fetchCityCallsNavbarMenus().catch(() => []),
-    fetchCityCallsOurServices().then((data) => data?.services ?? []).catch(() => []),
+    cachedMenus().catch(() => []),
+    cachedOurServices().then((data) => data?.services ?? []).catch(() => []),
   ]);
 
   let groupName = "Our Services";
@@ -39,7 +46,7 @@ export async function buildLocationCards(page: PublicLocationPage): Promise<Loca
     }
   }
 
-  const cityPage = new Map(page.sameCity.map((p) => [clean(p.servicePath), p.slug]));
+  const cityPage = new Map((localPaths ?? page.sameCity.map((p) => ({ servicePath: p.servicePath, path: `/${p.slug}` }))).map((p) => [clean(p.servicePath), p.path]));
   const seen = new Set<string>();
   const cards: ServiceCard[] = [];
   for (const s of services) {
@@ -54,7 +61,7 @@ export async function buildLocationCards(page: PublicLocationPage): Promise<Loca
       title: `${s.name} in ${page.location}`,
       bookingName: s.name,
       slug,
-      path: localPage ? `/${localPage}` : s.path,
+      path: localPage ?? s.path,
       image: image ? resolveWebsiteImageUrl(image, 640) : "",
       imageAlt: `${s.name} in ${page.location}`,
       subtitle: home?.shortDescription || local?.short || "",

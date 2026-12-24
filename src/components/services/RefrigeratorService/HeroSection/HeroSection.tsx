@@ -2,7 +2,7 @@
 
 import { ShieldCheck, Clock, IndianRupee } from "lucide-react";
 import { motion, useScroll, useTransform, type Variants } from "framer-motion";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import type { PublicPageBackground } from "@/lib/api/pageBackgrounds";
 import type { PublicServicePage } from "@/lib/api/servicePages";
 
@@ -130,15 +130,17 @@ export function HeroSection({ service, content, background }: HeroProps) {
           >
             {lines.map((line, li) => (
               <motion.span key={li} variants={lineVariants} initial="hidden" animate="visible" className="block overflow-hidden pb-1">
+                {/* Real spaces between the words, so search engines and screen readers don't read the H1 as one word. */}
                 {line.map((item, wi) => (
-                  <motion.span
-                    key={wi}
-                    variants={wordVariants}
-                    className="mr-[0.28em] inline-block will-change-transform"
-                    style={item.highlight ? { color: HIGHLIGHT_COLOR } : undefined}
-                  >
-                    {item.word}
-                  </motion.span>
+                  <Fragment key={wi}>
+                    <motion.span
+                      variants={wordVariants}
+                      className="inline-block will-change-transform"
+                      style={item.highlight ? { color: HIGHLIGHT_COLOR } : undefined}
+                    >
+                      {item.word}
+                    </motion.span>{" "}
+                  </Fragment>
                 ))}
               </motion.span>
             ))}

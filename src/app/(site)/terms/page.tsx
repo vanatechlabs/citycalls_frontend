@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CityPhotoCredits } from "@/components/location/CityPhotoCredits";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 import { buildMetadata } from "@/lib/seo/seoMetadata";
 
@@ -139,11 +140,14 @@ const sections: LegalSection[] = [
     id: "website-use",
     title: "Using our website",
     body: (
-      <p>
-        The CityCalls name, logo, content and design are owned by Citytimes India Co. You may not copy, misuse or try to
-        disrupt the website, submit false bookings or impersonate others. Links to third-party websites are provided for
-        convenience; we are not responsible for their content.
-      </p>
+      <>
+        <p>
+          The CityCalls name, logo, content and design are owned by Citytimes India Co. You may not copy, misuse or try to
+          disrupt the website, submit false bookings or impersonate others. Links to third-party websites are provided for
+          convenience; we are not responsible for their content.
+        </p>
+        <CityPhotoCredits />
+      </>
     ),
   },
   {

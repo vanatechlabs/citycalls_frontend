@@ -5,10 +5,12 @@ import { useState } from "react";
 import { AppDownloadStatsBanner } from "@/components/shared/AppDownloadStatsBanner";
 // Same "How it works" as the home page (Admin → Website Section → How It Works).
 import { HowItWorks } from "@/components/home/HowItWorks/HowItWorks";
+import { CityCards } from "@/components/location/CityCards";
 import { HeroSection } from "@/components/services/RefrigeratorService/HeroSection/HeroSection";
 import { ParallaxBanner } from "@/components/services/RefrigeratorService/ParallaxBanner/ParallaxBanner";
 import { ServiceAreas } from "@/components/services/RefrigeratorService/ServiceAreas/ServiceAreas";
 import { ServiceSidebar } from "@/components/services/RefrigeratorService/ServiceSidebar/ServiceSidebar";
+import type { CityCardsSection } from "@/lib/api/cityCards";
 import type { PublicPageBackground } from "@/lib/api/pageBackgrounds";
 import type { PublicServicePage } from "@/lib/api/servicePages";
 import { ApplianceBookingForm } from "../BookingForm/ApplianceBookingForm";
@@ -23,11 +25,13 @@ interface ApplianceServiceViewProps {
   content?: PublicServicePage | null;
   // Admin → Background Section hero for this page.
   background?: PublicPageBackground | null;
+  // Its city pages, shown as photo cards in place of the service areas.
+  cityCards?: CityCardsSection | null;
 }
 
 // The full appliance service page (same layout as the AC page), driven by one
 // service's config from its own folder, e.g. WashingMachineService/.
-export function ApplianceServiceView({ config, content, background }: ApplianceServiceViewProps) {
+export function ApplianceServiceView({ config, content, background, cityCards }: ApplianceServiceViewProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const page = content ?? config.pageContent;
 
@@ -60,7 +64,11 @@ export function ApplianceServiceView({ config, content, background }: ApplianceS
         description={page.bannerDescription}
         image={page.bannerImage}
       />
-      <ServiceAreas title={page.areasTitle} highlight={page.areasHighlight} description={page.areasDescription} areas={page.areas} />
+      {cityCards ? (
+        <CityCards section={cityCards} />
+      ) : (
+        <ServiceAreas title={page.areasTitle} highlight={page.areasHighlight} description={page.areasDescription} areas={page.areas} />
+      )}
       <OtherServices currentSlug={config.slug} />
     </div>
   );

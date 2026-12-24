@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allServices, findService } from "@/data/services";
+import { CityCards } from "@/components/location/CityCards";
 import { ServiceDetail } from "@/components/services/ServiceDetail/ServiceDetail";
 import { RefrigeratorServiceView } from "@/components/services/RefrigeratorService/RefrigeratorServiceView/RefrigeratorServiceView";
+import { fetchCityCards } from "@/lib/api/cityCards";
 import { fetchPageBackground } from "@/lib/api/pageBackgrounds";
 import { fetchPublicServicePage } from "@/lib/api/servicePages";
 import { SeoJsonLd } from "@/components/seo/SeoJsonLd";
@@ -54,17 +56,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
-  const [managedPage, background] = await Promise.all([
+  const [managedPage, background, cityCards] = await Promise.all([
     fetchPublicServicePage(slug),
     fetchPageBackground(`/services/${slug}`),
+    fetchCityCards(`/services/${slug}`),
   ]);
   if (!managedPage && !findService(slug)) notFound();
   return (
     <>
       <SeoJsonLd path={`/services/${slug}`} />
       {managedPage
-        ? <RefrigeratorServiceView slug={slug} content={managedPage} background={background} />
+        ? <RefrigeratorServiceView slug={slug} content={managedPage} background={background} cityCards={cityCards} />
         : <ServiceDetail slug={slug} background={background} />}
+      {!managedPage && cityCards && <CityCards section={cityCards} />}
     </>
   );
 }

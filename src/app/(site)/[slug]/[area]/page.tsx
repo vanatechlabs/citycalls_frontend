@@ -4,6 +4,7 @@ import { LocationPageView } from "@/components/location/LocationPageView";
 import { buildLocationCards } from "@/components/location/locationCards";
 import { resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
 import { fetchSubLocationPage, type PublicLocationPage, type PublicSubLocationPage } from "@/lib/api/locationPages";
+import { fetchSocialLinks } from "@/lib/api/socialLinks";
 import { locationFallbackHero, locationPageJsonLd, locationPageMetadata } from "@/lib/seo/locationPageSeo";
 
 // Sub location pages from Admin → Blog Section → Add Sub Location Page: an
@@ -12,13 +13,20 @@ import { locationFallbackHero, locationPageJsonLd, locationPageMetadata } from "
 // two-part path that isn't a published one is a 404.
 type Props = { params: Promise<{ slug: string; area: string }> };
 
+// "Sector 62, Noida"; the page's own place when that names another city, as
+// for Greater Noida areas under the Noida page ("Alpha 1, Greater Noida").
+function placeOf({ highlight, location, parent }: PublicSubLocationPage) {
+  const own = highlight?.trim() ?? "";
+  return own === location || own.startsWith(`${location}, `) ? own : `${location}, ${parent.location}`;
+}
+
 // The area as a location page for the shared view and SEO: service and city
 // from its location page, the place read as "Sector 62, Noida".
 function asLocationPage(sub: PublicSubLocationPage): PublicLocationPage {
   const { parent } = sub;
   return {
     ...sub,
-    location: `${sub.location}, ${parent.location}`,
+    location: placeOf(sub),
     pageType: parent.pageType,
     serviceName: parent.serviceName,
     servicePath: parent.servicePath,
@@ -34,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, area } = await params;
   const sub = await fetchSubLocationPage(slug, area);
   if (!sub) return { title: "Page not found | CityCalls" };
-  return locationPageMetadata(asLocationPage(sub), pathOf(sub), sub.parent.heroImage);
+  return locationPageMetadata(asLocationPage(sub), pathOf(sub), sub.heroImage || sub.ogImage ? "" : sub.parent.heroImage || (await locationFallbackHero(sub.parent)));
 }
 
 export default async function SubLocationPage({ params }: Props) {
@@ -51,7 +59,7 @@ export default async function SubLocationPage({ params }: Props) {
     : parent.heroImage
       ? resolveWebsiteImageUrl(parent.heroImage, 2000)
       : await locationFallbackHero(parent);
-  const cards = await buildLocationCards(page);
+  const [cards, contact] = await Promise.all([buildLocationCards(page, sub.sameArea ?? []), fetchSocialLinks()]);
   const crumbs = [
     ...(parent.pageType === "SERVICE" ? [{ name: parent.serviceName, path: parent.servicePath }] : []),
     { name: parent.title, path: `/${parent.slug}` },
@@ -62,12 +70,13 @@ export default async function SubLocationPage({ params }: Props) {
     { _id: parent._id, title: parent.title, path: `/${parent.slug}`, location: `All of ${parent.location}` },
     ...sub.otherAreas.map((other) => ({ ...other, path: `/${parent.slug}/${other.slug}` })),
   ];
-  const areaServed = { "@type": "Place", name: page.location, containedInPlace: { "@type": "City", name: parent.location } };
+  const city = page.location.split(", ")[1];
+  const areaServed = { "@type": "Place", name: page.location, ...(city && { containedInPlace: { "@type": "City", name: city } }) };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: locationPageJsonLd(page, path, crumbs, areaServed) }} />
-      <LocationPageView page={page} cards={cards} fallbackImage={fallbackImage} path={path} areas={{ title: `Other areas in ${parent.location}`, links: areas }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: locationPageJsonLd(page, path, crumbs, areaServed, sub.heroImage ? resolveWebsiteImageUrl(sub.heroImage) : fallbackImage) }} />
+      <LocationPageView page={page} cards={cards} contact={contact} fallbackImage={fallbackImage} path={path} areas={{ title: `Other areas in ${parent.location}`, links: areas }} />
     </>
   );
 }
