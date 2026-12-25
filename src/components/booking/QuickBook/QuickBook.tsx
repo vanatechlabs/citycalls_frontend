@@ -10,6 +10,7 @@ import { ArrowRight, Check, CheckCircle, ChevronDown, Loader2, Phone, Plus, Sear
 import { serviceCategories } from "@/data/services";
 import { fetchCityCallsNavbarMenus } from "@/lib/api/navbar";
 import { submitQuickBooking } from "@/lib/api/bookings";
+import { serviceKind } from "@/lib/services/serviceKind";
 import { QuickBookSidePanel } from "./QuickBookSidePanel";
 
 interface ServiceOption {
@@ -26,6 +27,20 @@ const NOT_SURE: ServiceOption = { name: "Not sure — please call me", group: "O
 // A service that isn't in the list — the visitor types it in.
 const OTHERS: ServiceOption = { name: "Others", group: "Other" };
 const sameOption = (a: ServiceOption, b: ServiceOption) => a.name === b.name && a.group === b.group;
+
+// The service a page is about, so its visitors needn't pick it themselves.
+export interface QuickBookService {
+  name: string;
+  path: string;
+}
+
+function findOption(services: ServiceOption[], service: QuickBookService): ServiceOption | undefined {
+  const kind = serviceKind(service.path, service.name);
+  return (
+    services.find((s) => s.path === service.path) ??
+    (kind ? services.find((s) => serviceKind(s.path ?? "", s.name) === kind) : undefined)
+  );
+}
 
 // Same field styles as the main booking form (BookingModal → Step1).
 const LABEL = "mb-1.5 block text-[11px] font-bold text-ink";
@@ -49,12 +64,17 @@ const noopSubscribe = () => () => {};
 export function QuickBookFloat() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [service, setService] = useState<QuickBookService>();
   const inBrowser = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   // Other parts of the site (e.g. a blog's "Book a Service" button) open the
-  // form with window.dispatchEvent(new Event("quick-book:open")).
+  // form with window.dispatchEvent(new Event("quick-book:open")), or with a
+  // CustomEvent whose detail is a QuickBookService to have it already chosen.
   useEffect(() => {
-    const openForm = () => setOpen(true);
+    const openForm = (event: Event) => {
+      setService((event as CustomEvent<QuickBookService | undefined>).detail ?? undefined);
+      setOpen(true);
+    };
     window.addEventListener("quick-book:open", openForm);
     return () => window.removeEventListener("quick-book:open", openForm);
   }, []);
@@ -74,12 +94,17 @@ export function QuickBookFloat() {
 
   return (
     <>
-      <QuickBookButton onOpen={() => setOpen(true)} />
+      <QuickBookButton
+        onOpen={() => {
+          setService(undefined);
+          setOpen(true);
+        }}
+      />
 
       {inBrowser &&
         createPortal(
           <AnimatePresence>
-            {open && <QuickBookDialog page={pathname} onClose={() => setOpen(false)} />}
+            {open && <QuickBookDialog page={pathname} service={service} onClose={() => setOpen(false)} />}
           </AnimatePresence>,
           document.body
         )}
@@ -330,11 +355,12 @@ function QuickBookButton({ onOpen }: { onOpen: () => void }) {
 
 // Laid out like the main booking modal: help panel on the left, a short
 // form on the right.
-function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void }) {
+function QuickBookDialog({ page, service, onClose }: { page: string; service?: QuickBookService; onClose: () => void }) {
   const [services, setServices] = useState<ServiceOption[]>(FALLBACK_SERVICES);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [selected, setSelected] = useState<ServiceOption[]>([]);
+  // null until the visitor changes the choice: then the page's own service is chosen.
+  const [picked, setPicked] = useState<ServiceOption[] | null>(null);
   const [otherService, setOtherService] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -365,10 +391,12 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
     [services]
   );
 
+  const preset = useMemo(() => (service ? findOption(services, service) : undefined), [services, service]);
+  const selected = picked ?? (preset ? [preset] : []);
   const isSelected = (s: ServiceOption) => selected.some((x) => sameOption(x, s));
   const wantsOther = isSelected(OTHERS);
   function toggleService(s: ServiceOption) {
-    setSelected((prev) => (isSelected(s) ? prev.filter((x) => !sameOption(x, s)) : [...prev, s]));
+    setPicked(isSelected(s) ? selected.filter((x) => !sameOption(x, s)) : [...selected, s]);
   }
 
   async function submit(e: React.FormEvent) {
@@ -405,7 +433,7 @@ function QuickBookDialog({ page, onClose }: { page: string; onClose: () => void 
   function reset() {
     setName("");
     setPhone("");
-    setSelected([]);
+    setPicked(null);
     setOtherService("");
     setMessage("");
     setError("");

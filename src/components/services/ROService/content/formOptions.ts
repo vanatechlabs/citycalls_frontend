@@ -1,0 +1,40 @@
+import type { ApplianceFormConfig } from "@/components/services/ApplianceService/types";
+
+// Step 2 "Service Details" fields of the RO water purifier booking form.
+export const roFormOptions: ApplianceFormConfig = {
+  formId: "ro-step2-form",
+  stepTitle: "Step 2: RO Service Details",
+  stepSubtitle: "Tell us about your water purifier and the repair or service you need",
+  brandLabel: "RO Brand",
+  brands: ["Kent", "Aquaguard", "Pureit", "Livpure", "AO Smith", "Havells", "Blue Star", "LG", "Tata Swach", "Aquasure", "Local / Assembled", "Other"],
+  modelPlaceholder: "Enter RO model name or number",
+  typeLabel: "Purifier Type",
+  types: ["RO", "RO + UV", "RO + UV + UF", "UV / UF only"],
+  capacityLabel: "Tank Size",
+  capacityPlaceholder: "Select tank size",
+  capacities: ["Up to 7 L", "8–10 L", "11–15 L", "Above 15 L", "Not Sure"],
+  ageLabel: "Approx. RO Age",
+  issueLabel: "What problem are you facing?",
+  issues: [
+    { id: "filter-change", label: "Filter Change / Service", icon: "settings" },
+    { id: "no-water", label: "No Water Coming", icon: "circle-off" },
+    { id: "slow-flow", label: "Slow Water Flow", icon: "gauge" },
+    { id: "leakage", label: "Water Leakage", icon: "droplets" },
+    { id: "bad-taste", label: "Bad Taste or Smell", icon: "sparkles" },
+    { id: "not-turning-on", label: "Not Turning On", icon: "power" },
+    { id: "installation", label: "Install / Uninstall", icon: "wrench" },
+    { id: "other", label: "Other Issue", icon: "help" },
+  ],
+  defaultIssueId: "filter-change",
+  descriptionLabel: "Describe the RO issue",
+  descriptionPlaceholder: "E.g. RO + UV purifier, filters not changed for a year, water comes very slowly and tastes salty...",
+  photoLabel: "Upload RO Photos (Optional)",
+  photoHint: "Upload purifier, filter or model sticker photos",
+  extraQuestion: { label: "When were the filters last changed?", options: ["Not sure", "Within 6 months", "6–12 months ago", "Over a year ago", "Never"] },
+  safetyOptions: [
+    { value: "electric-shock", label: "Electric shock from purifier or tap" },
+    { value: "leak-near-socket", label: "Water leaking near a socket" },
+    { value: "burning-smell", label: "Burning smell from adapter" },
+    { value: "none", label: "No immediate safety concern" },
+  ],
+};

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, MapPin } from "lucide-react";
 import { HeroSection } from "@/components/services/RefrigeratorService/HeroSection/HeroSection";
 import { ServiceCardsGrid } from "@/components/services/ServiceCards/ServiceCardsGrid";
 import type { PublicLocationPage } from "@/lib/api/locationPages";
@@ -49,7 +49,7 @@ export function LocationPageView({ page, cards, contact, fallbackImage, path = `
   return (
     <>
       <HeroSection service={{ slug: page.slug, name: page.serviceName, image: heroImage }} background={background} />
-      <LeadBar serviceName={page.serviceName} place={page.location} contact={contact} />
+      <LeadBar serviceName={page.serviceName} servicePath={page.servicePath} place={page.location} contact={contact} />
 
       {/* Content */}
       <section className="bg-white py-12 md:py-16">
@@ -81,13 +81,13 @@ export function LocationPageView({ page, cards, contact, fallbackImage, path = `
               </p>
             )}
 
-            <article className="location-content" dangerouslySetInnerHTML={{ __html: page.content }} />
+            {/* The hero has the page's one h1. */}
+            <article className="location-content" dangerouslySetInnerHTML={{ __html: page.content.replace(/<(\/?)h1\b/gi, "<$1h2") }} />
             <style>{`
               .location-content { font-size: 1.0625rem; line-height: 1.75; color: #333; font-weight: 450; }
               .location-content > * + * { margin-top: 1rem; }
               .location-content p { text-align: justify; hyphens: auto; }
-              .location-content h1, .location-content h2, .location-content h3, .location-content h4, .location-content h5, .location-content h6 { color: #1a1a1a; font-weight: 800; line-height: 1.3; margin-top: 2rem; }
-              .location-content h1 { font-size: 2rem; }
+              .location-content h2, .location-content h3, .location-content h4, .location-content h5, .location-content h6 { color: #1a1a1a; font-weight: 800; line-height: 1.3; margin-top: 2rem; }
               .location-content h2 { font-size: 1.6rem; }
               .location-content h3 { font-size: 1.35rem; }
               .location-content h4 { font-size: 1.15rem; }
@@ -158,19 +158,13 @@ function LocationLinks({ title, links, muted = false }: { title: string; links: 
   );
 }
 
+// Plain and light: a page can have over a hundred. Styled in globals.css.
 function LinkChips({ links }: { links: PageLink[] }) {
   return (
     <div className="flex flex-wrap gap-2.5">
       {links.map((link) => (
-        <Link
-          key={link._id}
-          href={link.path}
-          title={link.title}
-          className="group inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-[12px] font-semibold text-ink/80 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-dark hover:bg-primary-dark hover:text-white hover:shadow-md"
-        >
-          <MapPin className="h-3 w-3 text-primary-dark transition-colors group-hover:text-white" />
+        <Link key={link._id} href={link.path} title={link.title} prefetch={false} className="area-link">
           {link.label}
-          <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
         </Link>
       ))}
     </div>

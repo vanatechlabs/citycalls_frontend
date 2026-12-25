@@ -1,0 +1,40 @@
+import type { PublicServicePage } from "@/lib/api/servicePages";
+
+// RO water purifier page copy, used until Admin → Pages has its own.
+export const roPageContent: PublicServicePage = {
+  id: "local-ro-repair-service",
+  slug: "ro-repair-service",
+  serviceName: "RO Repair & Service",
+  serviceImage: null,
+  heroEyebrow: "Professional Water Purifier Care",
+  heroTitle: "RO Repair & Service in\nDelhi NCR",
+  heroHighlight: "Delhi NCR",
+  heroDescription: "Filter change, membrane, low water flow, leakage and installation for every RO water purifier, at your doorstep.",
+  heroFeatures: [
+    { title: "Trained", subtitle: "Technicians" },
+    { title: "Same Day", subtitle: "Service" },
+    { title: "Transparent", subtitle: "Pricing" },
+    { title: "90-Day", subtitle: "Warranty" },
+  ],
+  walkthroughEyebrow: "Simple RO Care",
+  walkthroughTitle: "How RO Service Works",
+  walkthroughHighlight: "Works",
+  walkthroughDescription: "From booking to a final water check, every RO service is clear and professionally handled.",
+  steps: [
+    { badge: "Step 01", title: "Book Your Service", description: "Tell us your purifier's brand and the problem, then choose a convenient slot." },
+    { badge: "Step 02", title: "Technician Assigned", description: "A trained, background-verified RO technician is assigned to your booking." },
+    { badge: "Step 03", title: "Check & Repair", description: "The technician checks the filters, membrane, pump, valves and pipes, and shares the price before changing any part." },
+    { badge: "Step 04", title: "Water Check", description: "Your purifier is checked for flow and leaks before the job is closed." },
+  ],
+  statsTitle: "TRUSTED BY THOUSANDS",
+  statsHighlight: "THOUSANDS",
+  stats: [],
+  bannerEyebrow: "RO Repair & Service",
+  bannerTitle: "Clean Water, Every Day",
+  bannerHighlight: "Every Day",
+  bannerDescription: "RO, UV and UF purifiers repaired, serviced and installed for every major brand.",
+  areasTitle: "RO Service Areas in Delhi NCR",
+  areasHighlight: "Delhi NCR",
+  areasDescription: "Doorstep RO repair and filter change across Delhi NCR.",
+  areas: ["Delhi", "Noida", "Greater Noida", "Ghaziabad", "Gurugram", "Faridabad"],
+};

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { resolveShareImageUrl } from "@/lib/api/cityCallsHome";
+import { ogImage, sharePhoto } from "@/lib/seo/sharePhoto";
 
 // SEO entries managed in Admin → SEO Manager, one per page path.
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1").replace(/\/$/, "");
@@ -69,15 +69,15 @@ export function parseMetaTags(html?: string): Record<string, string> {
 type OpenGraphType = "website" | "article";
 
 // The page's own metadata, overridden field by field by whatever the admin
-// filled in for this path.
-export async function buildMetadata(path: string, fallback: Metadata = {}): Promise<Metadata> {
+// filled in for this path. shareImage: the page's own photo for share previews.
+export async function buildMetadata(path: string, fallback: Metadata = {}, shareImage = ""): Promise<Metadata> {
   const seo: Partial<PublicSeoMeta> = (await fetchSeoMeta(path)) ?? {};
 
   const tags = parseMetaTags(seo.openGraphTags);
   const title = seo.metaTitle || (typeof fallback.title === "string" ? fallback.title : undefined);
   const description = seo.metaDescription || fallback.description || undefined;
   const canonical = seo.canonicalUrl || `${SITE_URL}${path === "/" ? "" : path}`;
-  const image = seo.ogImage ? resolveShareImageUrl(seo.ogImage) : tags["og:image"];
+  const image = sharePhoto(seo.ogImage) || sharePhoto(tags["og:image"]) || shareImage;
   const keywords = seo.metaKeywords?.split(",").map((k) => k.trim()).filter(Boolean);
 
   return {
@@ -93,14 +93,14 @@ export async function buildMetadata(path: string, fallback: Metadata = {}): Prom
       title: tags["og:title"] || title,
       description: tags["og:description"] || description,
       url: tags["og:url"] || canonical,
-      images: [image ? { url: image } : DEFAULT_OG_IMAGE],
+      images: [image ? ogImage(image, title) : DEFAULT_OG_IMAGE],
     },
     twitter: {
       ...fallback.twitter,
       card: tags["twitter:card"] === "summary" ? "summary" : "summary_large_image",
       title: tags["twitter:title"] || tags["og:title"] || title,
       description: tags["twitter:description"] || tags["og:description"] || description,
-      images: [tags["twitter:image"] || image || DEFAULT_OG_IMAGE.url],
+      images: [sharePhoto(tags["twitter:image"]) || image || DEFAULT_OG_IMAGE.url],
     },
   };
 }

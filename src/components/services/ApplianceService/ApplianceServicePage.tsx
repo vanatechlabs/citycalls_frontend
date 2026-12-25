@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
-import { SeoJsonLd } from "@/components/seo/SeoJsonLd";
+import { ServiceJsonLd } from "@/components/seo/ServiceJsonLd";
 import { fetchCityCards } from "@/lib/api/cityCards";
 import { fetchPageBackground } from "@/lib/api/pageBackgrounds";
 import { fetchPublicServicePage } from "@/lib/api/servicePages";
-import { buildMetadata } from "@/lib/seo/seoMetadata";
+import { serviceMetadata } from "@/lib/seo/servicePageSeo";
+import { redirectIfMoved } from "@/lib/services/serviceMenu";
 import { ApplianceServiceView } from "./ApplianceServiceView/ApplianceServiceView";
 import type { ApplianceServiceConfig } from "./types";
 
@@ -13,14 +14,11 @@ import type { ApplianceServiceConfig } from "./types";
 // entry from Admin → SEO Manager.
 
 export async function applianceServiceMetadata(config: ApplianceServiceConfig): Promise<Metadata> {
-  const page = (await fetchPublicServicePage(config.slug)) ?? config.pageContent;
-  return buildMetadata(`/services/${config.slug}`, {
-    title: `${page.heroTitle.replace(/\n/g, " ")} | CityCalls`,
-    description: page.heroDescription,
-  });
+  return serviceMetadata(config.slug, (await fetchPublicServicePage(config.slug)) ?? config.pageContent);
 }
 
 export async function ApplianceServicePage({ config }: { config: ApplianceServiceConfig }) {
+  await redirectIfMoved(config.slug);
   const [content, background, cityCards] = await Promise.all([
     fetchPublicServicePage(config.slug),
     fetchPageBackground(`/services/${config.slug}`),
@@ -28,7 +26,7 @@ export async function ApplianceServicePage({ config }: { config: ApplianceServic
   ]);
   return (
     <>
-      <SeoJsonLd path={`/services/${config.slug}`} />
+      <ServiceJsonLd slug={config.slug} page={content ?? config.pageContent} />
       <ApplianceServiceView config={config} content={content} background={background} cityCards={cityCards} />
     </>
   );

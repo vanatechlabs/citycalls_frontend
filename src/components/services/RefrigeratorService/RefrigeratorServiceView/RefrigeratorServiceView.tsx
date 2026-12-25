@@ -14,6 +14,8 @@ import { ParallaxBanner } from "@/components/services/RefrigeratorService/Parall
 import { ServiceAreas } from "@/components/services/RefrigeratorService/ServiceAreas/ServiceAreas";
 import { OtherServices } from "@/components/services/RefrigeratorService/OtherServices/OtherServices";
 import { AppDownloadStatsBanner } from "@/components/shared/AppDownloadStatsBanner";
+import { generalSidebarContent, refrigeratorSidebarContent } from "@/components/services/RefrigeratorService/content/sidebarContent";
+import { serviceKind } from "@/lib/services/serviceKind";
 import type { CityCardsSection } from "@/lib/api/cityCards";
 import type { PublicPageBackground } from "@/lib/api/pageBackgrounds";
 import type { PublicServicePage } from "@/lib/api/servicePages";
@@ -26,6 +28,7 @@ interface RefrigeratorServiceViewProps {
   cityCards?: CityCardsSection | null;
 }
 
+// Also the page of a service added in admin that has no design of its own.
 export function RefrigeratorServiceView({ slug = "refrigerator-service", content, background, cityCards }: RefrigeratorServiceViewProps = {}) {
   const [currentStep, setCurrentStep] = useState(1);
   const staticService = findService(slug);
@@ -37,6 +40,7 @@ export function RefrigeratorServiceView({ slug = "refrigerator-service", content
   } : null);
 
   if (!service) notFound();
+  const isRefrigerator = serviceKind(service.slug, service.name) === "refrigerator";
 
   return (
     <div className="bg-white min-h-screen">
@@ -52,12 +56,12 @@ export function RefrigeratorServiceView({ slug = "refrigerator-service", content
 
           {/* Right Column: Sidebar Widgets */}
           <div className="w-full lg:w-[35%]">
-            <ServiceSidebar currentStep={currentStep} />
+            <ServiceSidebar currentStep={currentStep} content={isRefrigerator ? refrigeratorSidebarContent : generalSidebarContent} />
           </div>
         </div>
       </section>
 
-      <BrandsWeService />
+      {isRefrigerator && <BrandsWeService />}
       <HowItWorks />
       <AppDownloadStatsBanner title={content?.statsTitle} highlight={content?.statsHighlight} stats={content?.stats} />
       <ParallaxBanner

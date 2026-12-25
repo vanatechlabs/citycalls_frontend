@@ -4,12 +4,12 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookingStepper } from "../BookingModal/BookingStepper";
 import { Step1 } from "../BookingModal/Step1";
-import { Step2 } from "../BookingModal/Step2";
 import { Step3 } from "../BookingModal/Step3";
 import { Step4 } from "../BookingModal/Step4";
 import { Step5 } from "../BookingModal/Step5";
 import type { ComponentType } from "react";
 import { BookingDataProvider } from "../BookingData/BookingDataContext";
+import { ServiceDetailsStep } from "../ServiceDetailsStep/ServiceDetailsStep";
 
 export interface ServiceDetailsStepProps {
   onBack: () => void;
@@ -20,10 +20,11 @@ interface Props {
   serviceSlug: string;
   serviceName?: string;
   onStepChange?: (step: number) => void;
+  // The page's own step 2; otherwise picked by service.
   ServiceDetailsComponent?: ComponentType<ServiceDetailsStepProps>;
 }
 
-export function BookingForm({ serviceSlug, serviceName = "Refrigerator Service", onStepChange, ServiceDetailsComponent = Step2 }: Props) {
+export function BookingForm({ serviceSlug, serviceName = "Refrigerator Service", onStepChange, ServiceDetailsComponent }: Props) {
   const [step, setStepState] = useState(1);
 
   const setStep = (newStep: number | ((prev: number) => number)) => {
@@ -101,7 +102,9 @@ export function BookingForm({ serviceSlug, serviceName = "Refrigerator Service",
             className="h-full"
           >
             {step === 1 && <Step1 onNext={() => setStep(2)} />}
-            {step === 2 && <ServiceDetailsComponent onBack={() => setStep(1)} onNext={() => setStep(3)} />}
+            {step === 2 && (ServiceDetailsComponent
+              ? <ServiceDetailsComponent onBack={() => setStep(1)} onNext={() => setStep(3)} />
+              : <ServiceDetailsStep serviceSlug={serviceSlug} serviceName={serviceName} onBack={() => setStep(1)} onNext={() => setStep(3)} />)}
             {step === 3 && <Step3 onBack={() => setStep(2)} onSubmit={() => setStep(4)} />}
             {step === 4 && <Step4 onBack={() => setStep(3)} onEditStep={(s) => setStep(s)} onSubmit={() => setStep(5)} />}
             {step === 5 && <Step5 onClose={() => window.location.reload()} />}

@@ -189,7 +189,7 @@ export function ServicesGrid({ hideButton = false }: { hideButton?: boolean } = 
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
   const [modalOpen, setModalOpen] = useState(false);
-  const [activeSlug, setActiveSlug] = useState("");
+  const [booking, setBooking] = useState({ slug: "", name: "" });
   const [visibleRows, setVisibleRows] = useState(1);
   const [section, setSection] = useState<PublicOurServicesSection>(fallbackSection);
   const [cards, setCards] = useState<PublicServiceCard[]>(fallbackCards);
@@ -210,8 +210,8 @@ export function ServicesGrid({ hideButton = false }: { hideButton?: boolean } = 
 
   const { plain: headingWords, highlighted: highlightWords } = headingParts(section.heading, section.highlight);
 
-  const openModal = (slug: string) => {
-    setActiveSlug(slug);
+  const openModal = ({ slug, name }: { slug: string; name: string }) => {
+    setBooking({ slug, name });
     setModalOpen(true);
   };
 
@@ -410,7 +410,7 @@ export function ServicesGrid({ hideButton = false }: { hideButton?: boolean } = 
                       <div className="svc-line mb-3 mt-1.5 h-0.5 bg-primary" />
                       <button
                         type="button"
-                        onClick={() => openModal(service.slug)}
+                        onClick={() => openModal(service)}
                         style={{ "--d": "0.42s" } as CSSProperties}
                         className="svc-reveal inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-white shadow-lg transition-colors duration-300 hover:bg-primary-dark"
                       >
@@ -425,7 +425,7 @@ export function ServicesGrid({ hideButton = false }: { hideButton?: boolean } = 
 
                   <div
                     className="svc-body relative z-30 -mt-5 ml-4 cursor-pointer"
-                    onClick={() => openModal(service.slug)}
+                    onClick={() => openModal(service)}
                   >
                     <div className="w-10 h-10 flex items-center justify-center bg-card border-2 border-border rounded-md group-hover:bg-primary-dark group-hover:border-primary-dark transition-all duration-300 shadow-md">
                       <PhoneCall
@@ -460,7 +460,7 @@ export function ServicesGrid({ hideButton = false }: { hideButton?: boolean } = 
                     </p>
 
                     <button
-                      onClick={() => openModal(service.slug)}
+                      onClick={() => openModal(service)}
                       className="inline-flex items-center gap-2 text-primary text-[11px] font-bold uppercase tracking-widest hover:text-primary-dark transition-colors duration-300 w-fit mt-auto cursor-pointer"
                     >
                       Book Service
@@ -500,7 +500,8 @@ export function ServicesGrid({ hideButton = false }: { hideButton?: boolean } = 
       <BookingModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        serviceSlug={activeSlug}
+        serviceSlug={booking.slug}
+        serviceName={booking.name}
       />
     </section>
   );

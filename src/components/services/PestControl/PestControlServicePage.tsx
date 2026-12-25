@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
-import { SeoJsonLd } from "@/components/seo/SeoJsonLd";
+import { ServiceJsonLd } from "@/components/seo/ServiceJsonLd";
 import { fetchPageBackground } from "@/lib/api/pageBackgrounds";
 import { fetchPublicServicePage } from "@/lib/api/servicePages";
-import { buildMetadata } from "@/lib/seo/seoMetadata";
+import { serviceMetadata } from "@/lib/seo/servicePageSeo";
+import { redirectIfMoved } from "@/lib/services/serviceMenu";
 import { PestControlServiceView } from "./PestControlServiceView/PestControlServiceView";
 import type { PestServiceConfig } from "./types";
 
@@ -12,21 +13,18 @@ import type { PestServiceConfig } from "./types";
 // the SEO entry from Admin → SEO Manager.
 
 export async function pestServiceMetadata(config: PestServiceConfig): Promise<Metadata> {
-  const page = (await fetchPublicServicePage(config.slug)) ?? config.pageContent;
-  return buildMetadata(`/services/${config.slug}`, {
-    title: `${page.heroTitle.replace(/\n/g, " ")} | CityCalls`,
-    description: page.heroDescription,
-  });
+  return serviceMetadata(config.slug, (await fetchPublicServicePage(config.slug)) ?? config.pageContent);
 }
 
 export async function PestControlServicePage({ config }: { config: PestServiceConfig }) {
+  await redirectIfMoved(config.slug);
   const [content, background] = await Promise.all([
     fetchPublicServicePage(config.slug),
     fetchPageBackground(`/services/${config.slug}`),
   ]);
   return (
     <>
-      <SeoJsonLd path={`/services/${config.slug}`} />
+      <ServiceJsonLd slug={config.slug} page={content ?? config.pageContent} />
       <PestControlServiceView config={config} content={content} background={background} />
     </>
   );

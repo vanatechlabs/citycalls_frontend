@@ -7,11 +7,11 @@ import { findService } from "@/data/services";
 import { BookingSidebar } from "./BookingSidebar";
 import { BookingStepper } from "./BookingStepper";
 import { Step1 } from "./Step1";
-import { Step2 } from "./Step2";
 import { Step3 } from "./Step3";
 import { Step4 } from "./Step4";
 import { Step5 } from "./Step5";
 import { BookingDataProvider } from "../BookingData/BookingDataContext";
+import { ServiceDetailsStep, preloadServiceStep } from "../ServiceDetailsStep/ServiceDetailsStep";
 import { useState, useEffect } from "react";
 
 interface BookingModalProps {
@@ -42,6 +42,7 @@ export function BookingModal({ isOpen, onClose, serviceSlug, serviceName }: Book
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      preloadServiceStep();
     } else {
       document.body.style.overflow = "unset";
     }
@@ -51,7 +52,8 @@ export function BookingModal({ isOpen, onClose, serviceSlug, serviceName }: Book
   }, [isOpen]);
 
   return (
-    <AnimatePresence>
+    // Closing drops what was filled in, so the next booking starts at step 1.
+    <AnimatePresence onExitComplete={() => setStep(1)}>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 lg:p-8">
           <motion.div
@@ -143,7 +145,7 @@ export function BookingModal({ isOpen, onClose, serviceSlug, serviceName }: Book
                     transition={{ duration: 0.2 }}
                   >
                     {step === 1 && <Step1 onNext={() => setStep(2)} />}
-                    {step === 2 && <Step2 onBack={() => setStep(1)} onNext={() => setStep(3)} />}
+                    {step === 2 && <ServiceDetailsStep serviceSlug={serviceSlug} serviceName={displayName} onBack={() => setStep(1)} onNext={() => setStep(3)} />}
                     {step === 3 && <Step3 onBack={() => setStep(2)} onSubmit={() => setStep(4)} />}
                     {step === 4 && <Step4 onBack={() => setStep(3)} onEditStep={(s) => setStep(s)} onSubmit={() => setStep(5)} />}
                     {step === 5 && <Step5 onClose={onClose} />}

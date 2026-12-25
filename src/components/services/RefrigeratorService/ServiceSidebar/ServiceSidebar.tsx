@@ -3,6 +3,7 @@
 import { Phone, CheckCircle2, MessageCircle, IndianRupee, Mail, Clock4, Headset, MapPin, Building, Building2, ChevronDown, HelpCircle } from "lucide-react";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useState } from "react";
+import { refrigeratorSidebarContent } from "@/components/services/RefrigeratorService/content/sidebarContent";
 const z2Icon = "/assets/icons/z2.webp";
 
 export interface ServiceSidebarContent {
@@ -18,30 +19,10 @@ export interface ServiceSidebarContent {
   faqs: { q: string; a: string }[];
 }
 
-export const defaultServiceSidebarContent: ServiceSidebarContent = {
-  whyChooseTitle: "Why Choose CityCalls?",
-  whyChooseItems: [
-    "Doorstep repair by experts",
-    "Genuine spare parts",
-    "No hidden charges",
-    "Service warranty up to 90 days",
-  ],
-  contactTitle: "Contact Us",
-  phone: "+91 74288 08884",
-  whatsapp: "+91 74288 08884",
-  email: "support@citycalls.in",
-  hours: "Mon-Sat: 9:00 AM – 8:00 PM",
-  coverageTitle: "Our Service Coverage",
-  coverageLines: ["All major areas in Delhi NCR", "and nearby locations."],
-  faqs: [
-    { q: "Do you service all refrigerator brands?", a: "Yes, our verified technicians repair all major refrigerator brands and models." },
-    { q: "How long does refrigerator service take?", a: "Most refrigerator repairs are completed within 60–90 minutes, depending on the fault." },
-    { q: "Do you use genuine spare parts?", a: "Yes, we use genuine or company-approved spare parts and explain the price before replacement." },
-    { q: "Do you provide warranty on service?", a: "Yes, eligible refrigerator repairs include up to a 90-day service warranty." },
-  ],
-};
+const dial = (phone: string) => phone.replace(/[^\d+]/g, "");
+const whatsappLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 
-export function ServiceSidebar({ currentStep = 1, content = defaultServiceSidebarContent }: { currentStep?: number; content?: ServiceSidebarContent }) {
+export function ServiceSidebar({ currentStep = 1, content = refrigeratorSidebarContent }: { currentStep?: number; content?: ServiceSidebarContent }) {
   return (
     <div className="space-y-6 sticky top-24">
       {/* Why Choose Us */}
@@ -110,13 +91,13 @@ export function ServiceSidebar({ currentStep = 1, content = defaultServiceSideba
         <div className="flex justify-between items-center gap-4">
           <ul className="space-y-3">
             <li className="flex items-center gap-2.5 text-[12px] font-bold text-ink">
-              <Phone className="w-4 h-4 text-[#3e8914]" strokeWidth={2.5} /> {content.phone}
+              <Phone className="w-4 h-4 text-[#3e8914]" strokeWidth={2.5} /> <a href={`tel:${dial(content.phone)}`}>{content.phone}</a>
             </li>
             <li className="flex items-center gap-2.5 text-[12px] font-bold text-ink">
-              <MessageCircle className="w-4 h-4 text-[#3e8914] fill-[#3e8914]" strokeWidth={2.5} /> {content.whatsapp}
+              <MessageCircle className="w-4 h-4 text-[#3e8914] fill-[#3e8914]" strokeWidth={2.5} /> <a href={whatsappLink(content.whatsapp)} target="_blank" rel="noopener noreferrer">{content.whatsapp}</a>
             </li>
             <li className="flex items-center gap-2.5 text-[12px] font-bold text-ink">
-              <Mail className="w-4 h-4 text-[#3e8914]" strokeWidth={2.5} /> <span className="text-blue-600">{content.email}</span>
+              <Mail className="w-4 h-4 text-[#3e8914]" strokeWidth={2.5} /> <a href={`mailto:${content.email}`} className="text-blue-600">{content.email}</a>
             </li>
             <li className="flex items-center gap-2.5 text-[12px] font-bold text-ink">
               <Clock4 className="w-4 h-4 text-[#3e8914]" strokeWidth={2.5} /> <span className="text-[#4B1426]">{content.hours}</span>
@@ -153,7 +134,7 @@ export function ServiceSidebar({ currentStep = 1, content = defaultServiceSideba
       </div>
 
       {/* Need Help Booking (Only from Step 2 onwards) */}
-      {currentStep > 1 && <NeedHelpBooking />}
+      {currentStep > 1 && <NeedHelpBooking whatsapp={content.whatsapp} />}
 
       {/* FAQs */}
       <FaqSection faqs={content.faqs} />
@@ -200,7 +181,7 @@ function FaqSection({ faqs }: { faqs: { q: string; a: string }[] }) {
   );
 }
 
-function NeedHelpBooking() {
+function NeedHelpBooking({ whatsapp }: { whatsapp: string }) {
   return (
     <div 
       className="bg-white rounded-xl p-5"
@@ -212,7 +193,7 @@ function NeedHelpBooking() {
           <p className="text-[11px] font-medium text-ink/70 leading-relaxed mb-4">
             Our support team is happy to assist you at every step.
           </p>
-          <a href="#" className="inline-flex items-center gap-1.5 bg-[#3e8914] text-white px-4 py-2 rounded-md font-bold text-[12px] shadow-sm hover:bg-[#347311] transition-colors">
+          <a href={whatsappLink(whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 bg-[#3e8914] text-white px-4 py-2 rounded-md font-bold text-[12px] shadow-sm hover:bg-[#347311] transition-colors">
             <MessageCircle className="w-4 h-4 fill-white" />
             Chat on WhatsApp
           </a>

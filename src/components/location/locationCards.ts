@@ -1,17 +1,12 @@
 import { unstable_cache } from "next/cache";
 import type { ServiceCard } from "@/components/services/ServiceCards/ServiceCardsGrid";
 import { allServices } from "@/data/services";
-import { fetchCityCallsNavbarMenus } from "@/lib/api/navbar";
 import { fetchCityCallsOurServices, resolveWebsiteImageUrl } from "@/lib/api/cityCallsHome";
 import type { PublicLocationPage } from "@/lib/api/locationPages";
+import { cachedMenus, cleanPath as clean, lastSegment } from "@/lib/services/serviceMenu";
 
-// Shared by every location page and kept for a minute: there are hundreds of
-// them, and each asking the API again would run into its request limit.
-const cachedMenus = unstable_cache(() => fetchCityCallsNavbarMenus(), ["location-cards-menus"], { revalidate: 60 });
+// Kept for a minute, like cachedMenus.
 const cachedOurServices = unstable_cache(() => fetchCityCallsOurServices(), ["location-cards-services"], { revalidate: 60 });
-
-const clean = (path: string) => path.replace(/\/+$/, "").toLowerCase() || "/";
-const lastSegment = (path: string) => path.split("/").filter(Boolean).pop() ?? "";
 
 export interface LocationCards {
   // e.g. "Home Appliance Services" (service page) or "Our Services" (home page).

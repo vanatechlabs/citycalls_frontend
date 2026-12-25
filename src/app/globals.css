@@ -212,6 +212,30 @@
   to { transform: translateX(-50%); }
 }
 
+/* A link to an area or city on the location pages. One class, with the icons
+   drawn here, because a page can have over a hundred of them. */
+@layer components {
+  .area-link {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-[12px] font-semibold text-ink/80 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-dark hover:bg-primary-dark hover:text-white hover:shadow-md;
+  }
+  .area-link::before,
+  .area-link::after {
+    content: "";
+    @apply h-3 w-3 shrink-0 bg-current transition-all duration-300;
+  }
+  .area-link::before {
+    @apply text-primary-dark;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .area-link::after {
+    @apply opacity-0;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10M7 17 17 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .area-link:hover::before { @apply text-white; }
+  .area-link:hover::after { @apply opacity-100; }
+  .dark .area-link:not(:hover) { @apply border-[#1f2937] bg-[#121827] text-white; }
+}
+
 @utility container-x {
   padding-left: 1rem;
   padding-right: 1rem;
